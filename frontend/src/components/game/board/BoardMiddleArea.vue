@@ -9,8 +9,8 @@ const { t } = useI18n();
 interface Props {
   gameState: GameStateInterface
 
-  pickedCard: CardInterface
-  attackingCard: CardInterface
+  pickedCard?: CardInterface
+  attackingCard?: CardInterface
 }
 const props = defineProps<Props>()
 const emit = defineEmits(['card-preview'])
@@ -59,8 +59,8 @@ const isImageVisible = computed(() => {
       props.gameState?.choice?.type === "HUNTER")
 })
 
-// Computed value for the image source URL
-const imgSrc = computed(() => {
+// Computed value for the card that may be displayed in the middle area of the board
+const middleImage = computed(() : CardInterface | undefined => {
   if (props.gameState?.choice) {
     return props.gameState.choice.targetCard ? props.gameState.choice.targetCard : props.gameState.choice.sourceCard
   } else if (props.pickedCard) {
@@ -91,7 +91,7 @@ const imgSrc = computed(() => {
     <div class="turn-segment--card-slot" aria-hidden="true">
      <card
        v-if="isImageVisible"
-       :card="imgSrc"
+       :card="middleImage"
        context="board"
        :selected="false"
        :attacking="false"

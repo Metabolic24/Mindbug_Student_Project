@@ -7,7 +7,7 @@ const {t} = useI18n();
 
 // Declare the interface for the data given by the parent component
 interface Props {
-  card: CardInterface | LightCardInterface
+  card?: CardInterface | LightCardInterface
 
   context: 'player-hand' | 'opponent-hand' | 'player-board' | 'opponent-board' | 'board' | 'discard-modal' | 'discard-pile' | 'choice-modal' | 'sets-details' | 'sets-creator'
 
@@ -37,26 +37,35 @@ const cardName = computed(() => {
 })
 
 const displayKeywords = computed(() => {
-  if (!props.card.keywords) return []
-  return props.card.keywords
-      .filter(keyword => keywordIcons[keyword])
-      .map(keyword => ({
-        key: t('cards.keywords.' + keyword),
-        icon: keywordIcons[keyword]
-      }))
+  if (!props.card?.keywords) {
+    return []
+  } else {
+    return props.card.keywords
+        .filter(keyword => keywordIcons[keyword])
+        .map(keyword => ({
+          key: t('cards.keywords.' + keyword),
+          icon: keywordIcons[keyword]
+        }))
+  }
 })
 
 
 // To know if the power is modified
 const isPowerModified = computed(() => {
-  const basePower = (props.card as CardInterface)?.basePower
-  return basePower && props.card.power !== basePower
+  if (props.card) {
+    const basePower = (props.card as CardInterface)?.basePower
+    return basePower && props.card.power !== basePower
+  } else {
+    return false;
+  }
 })
 
-const displayPower = computed(() => {
-  return ['discard-modal', 'discard-pile'].includes(props.context)
-      ? (props.card as CardInterface).basePower
-      : props.card.power
+const displayedPower = computed(() => {
+  if (props.card) {
+    return ['discard-modal', 'discard-pile'].includes(props.context)
+        ? (props.card as CardInterface).basePower
+        : props.card.power
+  }
 })
 
 // Determine the CSS classes for the card based on its context and state
@@ -73,7 +82,7 @@ const cardClasses = computed(() => ({
   'selected': props.selected,
   'attacking': props.attacking,
   'clickable': props.clickable,
-  'TOUGH': (props.context === 'player-board' || props.context ==='opponent-board') && props.card.keywords?.includes('TOUGH') && (props.card as CardInterface).stillTough
+  'TOUGH': (props.context === 'player-board' || props.context === 'opponent-board') && props.card?.keywords?.includes('TOUGH') && (props.card as CardInterface).stillTough
 }))
 
 // Determine if the power overlay should be shown on the opponent's hand
@@ -82,13 +91,14 @@ const showOverlay = computed(() => props.context !== 'opponent-hand');
 
 <template>
   <div
-    class="card-wrapper"
-    :class="cardClasses"
-    @click="props.clickable && emit('click', card)"
-    @contextmenu.prevent.stop="props.context !== 'opponent-hand' && emit('preview', card)"
+      class="card-wrapper"
+      :class="cardClasses"
+      @click="clickable && emit('click', card)"
+      @contextmenu.prevent.stop="context !== 'opponent-hand' && emit('preview', card)"
   >
     <!-- Card image -->
-    <img :src="getCardImage(card.id)" :alt="t(getCardAlt(card))" class="card-image" draggable="false" @contextmenu.prevent/>
+    <img :src="getCardImage(card?.id)" :alt="t(getCardAlt(card))" class="card-image" draggable="false"
+         @contextmenu.prevent/>
 
     <div v-if="showOverlay" class="title-banner">
       <div class="title-text">{{ cardName }}</div>
@@ -102,14 +112,14 @@ const showOverlay = computed(() => props.context !== 'opponent-hand');
 
     <!-- Description Box -->
     <div v-if="showOverlay" class="description-box">
-      <div class="description-text" v-html="t('cards.'+ props.card.id + '.description')"></div>
+      <div class="description-text" v-html="t('cards.'+ props.card?.id + '.description')"></div>
     </div>
 
     <!-- Overlay power -->
     <div v-if="showOverlay" class="power-overlay"
          :class="{ 'modified-power': isPowerModified && context !== 'discard-modal' && context !== 'discard-pile' }">
       <transition name="power-slide" mode="out-in">
-        <span :key="displayPower">{{ displayPower }}</span>
+        <span :key="displayedPower">{{ displayedPower }}</span>
       </transition>
     </div>
   </div>

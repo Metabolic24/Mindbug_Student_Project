@@ -69,6 +69,11 @@
   "modal": {
     "game_settings": {
       "title": "Choose one or more sets you want to play",
+      "mode": {
+        "selected":"Mode selected :",
+        "duel": "1v1 Duel",
+        "team": "2v2 Team"
+      },
       "button": "Search",
       "button_offline": "Play",
       "play_offline": "Play offline",
@@ -76,7 +81,9 @@
         "default": "AI Level",
         "RANDOM": "Random",
         "BASIC": "Basic"
-      }
+      },
+      "back": "Back"
+      
     },
     "login": {
       "title": "Choose a nickname",

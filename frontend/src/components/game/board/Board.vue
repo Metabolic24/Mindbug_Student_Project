@@ -10,9 +10,9 @@ import BoardMiddleArea from "@/components/game/board/BoardMiddleArea.vue";
 interface Props {
   gameState: GameStateInterface
 
-  selectedCard: SelectedCardInterface
-  pickedCard: CardInterface
-  attackingCard: CardInterface
+  selectedCard?: SelectedCardInterface
+  pickedCard?: CardInterface
+  attackingCard?: CardInterface
 }
 
 const props = defineProps<Props>()

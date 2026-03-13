@@ -69,6 +69,11 @@
   "modal": {
     "game_settings": {
       "title": "Choisissez un ou plusieurs sets",
+      "mode": {
+        "selected":"Mode choisi :",
+        "duel": "1v1 Duel",
+        "team": "2v2 Duo"
+      },
       "button": "Chercher un adversaire",
       "button_offline": "Jouer",
       "play_offline": "Mode Solo",
@@ -76,7 +81,9 @@
         "default": "Niveau du bot",
         "RANDOM": "Aléatoire",
         "BASIC": "Facile"
-      }
+      },
+      "back": "Retour"
+
     },
     "login": {
       "title": "Choississez un pseudo",
