@@ -74,6 +74,7 @@ function closeModal() {
             :key="card.uuid"
             :card="card"
             context="opponent-board"
+            visibility="enemy"
             :selected="card.uuid === selectedCard?.uuid"
             :attacking="card.uuid === attackingCard?.uuid"
             :clickable="true"
@@ -93,6 +94,7 @@ function closeModal() {
             :key="card.uuid"
             :card="card"
             context="player-board"
+            visibility="enemy"
             :selected="card.uuid === selectedCard?.uuid"
             :attacking="card.uuid === attackingCard?.uuid"
             :clickable="true"
@@ -101,7 +103,7 @@ function closeModal() {
         />
       </div>
     </div>
-    <div class="col-2 board-buttons-col">
+    <div class="col-2">
       <board-buttons :game-state="gameState" :picked-card="pickedCard" :attacking-card="attackingCard"
                      :selected-card="selectedCard" @button-clicked="emit('button-clicked', $event)"/>
     </div>
@@ -139,10 +141,6 @@ function closeModal() {
   justify-content: center;
   gap: 4vh;
   padding: 0;
-}
-
-.board-buttons-col {
-  z-index: 3;
 }
 
 .cards {

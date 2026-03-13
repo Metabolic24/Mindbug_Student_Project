@@ -43,7 +43,7 @@ function searchGame(settings: GameSettingsInterface) {
     startOfflineGame(store.state.playerData?.uuid, settings.sets[0], settings.level)
         .then(gameId => {
           // Change route to 'Game' one as the server created an offline game
-          router.push({name: t('router.game'), query: {gameId}});
+          router.push({name: t('router.game'), query: {gameId, mode: settings.mode}});
         })
         .finally(() => {
           // In any way, reset button value
@@ -51,10 +51,16 @@ function searchGame(settings: GameSettingsInterface) {
         })
   } else {
     // Connect to 'join' WebSocket so the server can detect that the player is looking for a game
-    wsConnection = new WebSocket("ws://localhost:8080/ws/join?playerId=" + store.state.playerData?.uuid + "&playerName=" + store.state.playerData?.name + "&sets=" + settings.sets.join(","));
+    wsConnection = new WebSocket(
+        "ws://localhost:8080/ws/join"
+        + "?playerId=" + store.state.playerData?.uuid
+        + "&playerName=" + store.state.playerData?.name
+        + "&sets=" + settings.sets.join(",")
+        + "&mode=" + settings.mode
+    );
     wsConnection.onmessage = (event: MessageEvent<string>) => {
       // Change route to 'Game' one as the server found a game
-      router.push({name: t('router.game'), query: {gameId: event.data}});
+      router.push({name: t('router.game'), query: {gameId: event.data, mode: settings.mode}});
 
       // Close the WS connection and enable the search button (even if we are no more in the 'Home' route)
       wsConnection.close()

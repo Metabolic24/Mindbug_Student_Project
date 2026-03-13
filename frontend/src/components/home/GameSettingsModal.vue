@@ -4,7 +4,7 @@ import {getAvailableAiLevels, getAvailableSets} from "@/shared/RestService";
 import {getSetImage} from "@/shared/CardUtils";
 import {useI18n} from "vue-i18n";
 
-const { t } = useI18n();
+const {t} = useI18n();
 
 // Declare a list that will contain all the names of the available sets
 let sets: Ref<string[]> = ref([])
@@ -15,6 +15,9 @@ let offline: Ref<boolean> = ref(false)
 let levels: Ref<string[]> = ref([])
 let selectedLevel: Ref<string> = ref("")
 
+let mode: Ref<string | null> = ref(null)
+let step: Ref<number> = ref(1)
+
 // Retrieve the image corresponding to the given set
 function updateSelection(set: string) {
   const index = selectedSets.value.indexOf(set)
@@ -24,6 +27,21 @@ function updateSelection(set: string) {
   } else {
     selectedSets.value.splice(index, 1)
   }
+}
+
+function chooseMode(selectedMode: string) {
+  mode.value = selectedMode
+  if (mode.value === "team") {
+    // TODO Implement the offline version of 2v2 mode
+    offline.value = false
+  }
+  step.value = 2
+}
+
+function goBack() {
+  step.value = 1
+  selectedSets.value = []
+  mode.value = ""
 }
 
 function getSetClasses(set: string): Record<string, boolean> {
@@ -44,14 +62,19 @@ const emit = defineEmits(['button-clicked'])
 
 // Disable login button if nickname is too short
 const isButtonDisabled = computed(() => {
-  return selectedSets.value.length == 0 || (offline.value && !selectedLevel.value)
+  if (step.value === 1) {
+    return mode.value === null //TODO Why comparing null here?
+  } else {
+    return selectedSets.value.length == 0 || (offline.value && !selectedLevel.value)
+  }
 })
 
 function onButtonClicked() {
   emit('button-clicked', {
     sets: selectedSets.value,
     offline: offline.value,
-    level: selectedLevel.value
+    level: selectedLevel.value,
+    mode: mode.value
   } as GameSettingsInterface)
 }
 
@@ -62,34 +85,54 @@ const buttonLabel = computed(() => {
     return t("modal.game_settings.button")
   }
 })
-
 </script>
 
 <template>
   <div class="modal-mask">
     <div class="modal-container">
       <div class="modal-header">
-        <h2 class="modal-title">{{ t("modal.game_settings.title")}}</h2>
+        <div class="modal-title">
+          <h5 >{{ t("modal.game_settings.title") }}</h5>
+          <p v-if="mode">{{ t("modal.game_settings.mode.selected") }} <strong>{{ t("modal.game_settings.mode." + mode) }}</strong></p>
+        </div>
       </div>
       <div class="modal-body">
-        <div id="cards-sets-container">
+        <!-- STEP 1 : MODE CHOICE -->
+        <div v-if="step === 1" class="mode-container">
+          <button class="mode-button" @click="chooseMode('duel')">
+            1v1 Duel
+          </button>
+
+          <button class="mode-button" @click="chooseMode('team')">
+            2v2 Team
+          </button>
+        </div>
+
+        <!-- STEP 2 : SETS CHOICE -->
+        <div v-if="step === 2" id="cards-sets-container">
           <div :class="getSetClasses(set)" v-for="(set, index) in sets" :key="set" @click="updateSelection(set)">
             <img v-if="index < 2" :src="getSetImage(set)" :alt="t('card_sets.' + set)" draggable="false"/>
             <h2 v-if="index >= 2">{{ set }}</h2>
           </div>
         </div>
       </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-primary" @click="onButtonClicked()" :disabled="isButtonDisabled">
+      <div v-if="step === 2" class="modal-footer">
+        <button class="btn btn-secondary" @click="goBack()">
+          {{ t("modal.game_settings.back") }}
+        </button>
+        <button type="button" class="btn btn-primary" @click="onButtonClicked()"
+                :disabled="isButtonDisabled">
           {{ buttonLabel }}
         </button>
-        <div id="offline_div">
-          <input type="checkbox" v-model="offline" id="offline_checkbox" />
+        <div v-if="mode === 'duel'" id="offline_div">
+          <input type="checkbox" v-model="offline" id="offline_checkbox"/>
           <label id="offline_label" for="offline_checkbox"> {{ t("modal.game_settings.play_offline") }}</label>
         </div>
         <select v-if="offline" id="ai_level_selector" v-model="selectedLevel">
           <option disabled value="">{{ t("modal.game_settings.level.default") }}</option>
-          <option v-for="level in levels" :key="level" :value="level">{{ t("modal.game_settings.level." + level) }}</option>
+          <option v-for="level in levels" :key="level" :value="level">
+            {{ t("modal.game_settings.level." + level) }}
+          </option>
         </select>
       </div>
     </div>
@@ -183,7 +226,6 @@ const buttonLabel = computed(() => {
     border: 4px solid red;
   }
 }
-
 
 #offline_div {
   height: 100%;

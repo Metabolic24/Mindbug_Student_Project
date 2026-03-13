@@ -102,6 +102,7 @@ function closeCardPreview(): void {
             :clickable="false"
             @preview="onCardPreview"
             draggable="true"
+            visibility="self"
             @dragstart="cardDragged($event, availableCard)"
             @mousedown.middle="onCardClick($event, availableCard, leftSideCards)"
         />
@@ -116,6 +117,7 @@ function closeCardPreview(): void {
             :clickable="false"
             @preview="onCardPreview"
             draggable="true"
+            visibility="self"
             @dragstart="cardDragged($event, chosenCard)"
             @mousedown.middle="onCardClick($event, chosenCard, rightSideCards)"
         />

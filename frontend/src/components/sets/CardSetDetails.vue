@@ -52,6 +52,7 @@ function closeCardPreview(): void {
           :key="card.id"
           :card="card"
           context="sets-details"
+          visibility="self"
           :clickable="false"
           @preview="onCardPreview"
       />

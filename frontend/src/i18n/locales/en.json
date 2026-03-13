@@ -41,11 +41,17 @@
       "win": "Game Over : You WIN!",
       "lose": "Game Over : You LOSE!",
       "player_turn": "Play OR Attack OR Action",
-      "waiting": "Waiting for opponent...",
+      "waiting": {
+        "text": "Waiting for {player}...",
+        "opponent_fallback": "Opponent"
+      },
       "choice": {
         "FRENZY": "Do you want to attack again?",
         "HUNTER": "Select a target to hunt or continue attacking",
-        "waiting": "Waiting for opponent choice...",
+        "waiting": {
+          "text": "Waiting for {player} choice...",
+          "user_fallback": "User"
+        },
         "mindbug": "Do you want to use a MindBug?",
         "attacked": "Block OR Lose LP",
         "40": "Do you want to play the stolen card?",
@@ -69,6 +75,11 @@
   "modal": {
     "game_settings": {
       "title": "Choose one or more sets you want to play",
+      "mode": {
+        "selected":"Mode selected :",
+        "duel": "1v1 Duel",
+        "team": "2v2 Team"
+      },
       "button": "Search",
       "button_offline": "Play",
       "play_offline": "Play offline",
@@ -76,7 +87,8 @@
         "default": "AI Level",
         "RANDOM": "Random",
         "BASIC": "Basic"
-      }
+      },
+      "back": "Back"
     },
     "login": {
       "title": "Choose a nickname",
@@ -93,8 +105,11 @@
       "discard": {
         "carousel": "Carousel",
         "grid": "Grid",
-        "self_title": "Your discard pile",
-        "opponent_title": "Opponent's discard pile"
+        "title": {
+          "self": "Your discard pile",
+          "other": "{name}'s discard pile",
+          "user_fallback": "User"
+        }
       },
       "settings": {
         "title": "Settings",
