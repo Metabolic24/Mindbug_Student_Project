@@ -16,6 +16,7 @@ interface CardInterface extends CommonCardInterface {
     hidden: boolean
 
     basePower: number
+    keywords: string[]
 
     stillTough: boolean
     ableToBlock: boolean

@@ -23,7 +23,7 @@ const mainButtonData: ComputedRef<ButtonData> = computed(() => {
     label: "",
     visible: !props.gameState.winners, // should not be visible if game is already finished
     disabled: false,
-    event: "UNKNOWN"
+    event: "UNKNOWN" // Used as default value but should never be sent to backend
   }
 
   if (props.gameState.choice) {
@@ -52,7 +52,7 @@ const mainButtonData: ComputedRef<ButtonData> = computed(() => {
     if (props.selectedCard) {
       if (props.selectedCard?.location === "Hand") {
         result.label = 'game.buttons.play'
-        result.disabled = (props.gameState.forcedAttack == true)
+        result.disabled = (props.gameState.forcedAttack === true)
         result.event = "PLAY"
       } else {
         result.label = 'game.buttons.attack'
@@ -76,7 +76,7 @@ const secondButtonData: ComputedRef<ButtonData> = computed(() => {
     label: "",
     visible: !props.gameState.winners, // should not be visible if game is already finished
     disabled: false,
-    event: "UNKNOWN"
+    event: "UNKNOWN" // Used as default value but should never be sent to backend
   }
 
   if (props.gameState.choice) {

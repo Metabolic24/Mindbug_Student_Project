@@ -1,9 +1,8 @@
 <script setup lang="ts">
-import Board from "@/components/game/board/Board.vue";
-import Hand from "@/components/game/Hand.vue";
-import PlayerDetails from "@/components/game/PlayerDetails.vue";
 import CardPreviewModal from "@/components/game/CardPreviewModal.vue";
 import {computed, onMounted, onUnmounted, Ref, ref} from "vue";
+import DuelPanel from "./DuelPanel.vue";
+import TeamPanel from "./TeamPanel.vue";
 import {
   declareAttack,
   pickCard,
@@ -24,6 +23,7 @@ const {t} = useI18n();
 // Declare the interface for the data given by the parent component
 interface Props {
   gameId: string;
+  mode: string;
 }
 
 const props = defineProps<Props>()
@@ -99,20 +99,6 @@ const isChoiceModalVisible = computed(() => {
       game.choice?.playerToChoose === game.player.uuid
 })
 
-const hasDefenseDecision = computed(() => {
-  return !!(pickedCard.value || attackingCard.value);
-})
-
-const isPlayerActive = computed(() => {
-  const game: GameStateInterface | undefined = gameState.value;
-  if (!game) return false;
-  if (game.choice) return game.choice.playerToChoose === game.player.uuid;
-
-  const isCurrentPlayerTurn = game.currentPlayerID === game.player.uuid
-  if (hasDefenseDecision.value) return !isCurrentPlayerTurn;
-  return isCurrentPlayerTurn;
-})
-
 onMounted(async () => {
   // Initializes the game WebSocket to update game state
   try {
@@ -185,7 +171,12 @@ onMounted(async () => {
           wsConnection.close();
 
           if (message.state.uuid) {
-            await router.push({name: "Game", query: {gameId: message.state.uuid}})
+            await router.push({
+              name: "Game", query: {
+                gameId: message.state.uuid,
+                mode: props.mode
+              }
+            })
           } else {
             await leaveGame()
           }
@@ -312,40 +303,7 @@ function closeCardPreview(): void {
 </script>
 
 <template>
-  <div v-if="gameState" class="container-fluid game">
-    <div class="row top-row">
-      <div class="col-2 player-container player-container--top">
-        <player-details :name="gameState?.opponents[0]?.name" :life-points="gameState?.opponents[0]?.lifePoints"
-                        :draw-pile-count="gameState?.opponents[0]?.drawPileCount"
-                        :mindbug-count="gameState?.opponents[0]?.mindbugCount"
-                        :is-active="!isPlayerActive">
-        </player-details>
-      </div>
-      <div class="col-8">
-        <hand
-            :cards="gameState?.opponents[0]?.hand"
-            :opponent=true
-            :selected-card="selectedCard"
-            @card-preview="onCardPreview"
-        ></hand>
-      </div>
-      <div class="col-2 top-buttons">
-        <button type="button" class="settings-button" @click="onSettingsButtonClick()"
-                :title="t('game.settings_tooltip')">
-          <svg xmlns="http://www.w3.org/2000/svg" x="0px" y="0px" viewBox="0 0 122.88 122.878" xml:space="preserve"
-               fill="currentColor">
-            <g>
-              <path
-                  fill-rule="evenodd"
-                  clip-rule="evenodd"
-                  d="M101.589,14.7l8.818,8.819c2.321,2.321,2.321,6.118,0,8.439l-7.101,7.101 c1.959,3.658,3.454,7.601,4.405,11.752h9.199c3.283,0,5.969,2.686,5.969,5.968V69.25c0,3.283-2.686,5.969-5.969,5.969h-10.039 c-1.231,4.063-2.992,7.896-5.204,11.418l6.512,6.51c2.321,2.323,2.321,6.12,0,8.44l-8.818,8.819c-2.321,2.32-6.119,2.32-8.439,0 l-7.102-7.102c-3.657,1.96-7.601,3.456-11.753,4.406v9.199c0,3.282-2.685,5.968-5.968,5.968H53.629 c-3.283,0-5.969-2.686-5.969-5.968v-10.039c-4.063-1.232-7.896-2.993-11.417-5.205l-6.511,6.512c-2.323,2.321-6.12,2.321-8.441,0 l-8.818-8.818c-2.321-2.321-2.321-6.118,0-8.439l7.102-7.102c-1.96-3.657-3.456-7.6-4.405-11.751H5.968 C2.686,72.067,0,69.382,0,66.099V53.628c0-3.283,2.686-5.968,5.968-5.968h10.039c1.232-4.063,2.993-7.896,5.204-11.418l-6.511-6.51 c-2.321-2.322-2.321-6.12,0-8.44l8.819-8.819c2.321-2.321,6.118-2.321,8.439,0l7.101,7.101c3.658-1.96,7.601-3.456,11.753-4.406 V5.969C50.812,2.686,53.498,0,56.78,0h12.471c3.282,0,5.968,2.686,5.968,5.969v10.036c4.064,1.231,7.898,2.992,11.422,5.204 l6.507-6.509C95.471,12.379,99.268,12.379,101.589,14.7L101.589,14.7z M61.44,36.92c13.54,0,24.519,10.98,24.519,24.519 c0,13.538-10.979,24.519-24.519,24.519c-13.539,0-24.519-10.98-24.519-24.519C36.921,47.9,47.901,36.92,61.44,36.92L61.44,36.92z"
-              />
-            </g>
-          </svg>
-        </button>
-      </div>
-    </div>
-
+  <div v-if="gameState">
     <div v-if="displaySettingsMenu" class="settings-menu-backdrop" @click="continueGame()">
       <div class="settings-menu" @click.stop>
         <h2>{{ t('modal.game.settings.title') }}</h2>
@@ -354,37 +312,33 @@ function closeCardPreview(): void {
       </div>
     </div>
 
-    <div class="board-wrapper">
-      <board :game-state="gameState" :selected-card="selectedCard" :picked-card="pickedCard"
-             :attacking-card="attackingCard" @button-clicked="onActionButtonClick($event)"
-             @card-selected="onCardSelected($event, 'Board')"
-             @card-preview="onCardPreview">
-      </board>
-    </div>
+    <duel-panel v-if="props.mode === 'duel'"
+               :game-state="gameState"
+               :selected-card="selectedCard"
+               :picked-card="pickedCard"
+               :attacking-card="attackingCard"
+               :settings-tooltip="t('game.settings_tooltip')"
+               :on-card-selected="onCardSelected"
+               :on-action-button-click="onActionButtonClick"
+               :on-settings-button-click="onSettingsButtonClick"
+               :on-card-preview="onCardPreview"
+    />
 
-    <div class="row bottom-row">
-      <div class="col-2 player-container player-container--bottom">
-        <player-details :name="gameState?.player?.name" :life-points="gameState?.player?.lifePoints"
-                        :draw-pile-count="gameState?.player?.drawPileCount"
-                        :mindbug-count="gameState?.player?.mindbugCount"
-                        :is-active="isPlayerActive">
-        </player-details>
-      </div>
-      <div class="col-8">
-        <hand
-            :cards="gameState?.player?.hand"
-            :opponent=false
-            :selected-card="selectedCard"
-            @card-selected="onCardSelected($event, 'Hand')"
-            @card-preview="onCardPreview"
-        ></hand>
-      </div>
-      <div class="col-2"></div>
-    </div>
+    <team-panel v-if="props.mode === 'team'"
+               :game-state="gameState"
+               :selected-card="selectedCard"
+               :picked-card="pickedCard"
+               :attacking-card="attackingCard"
+               :settings-tooltip="t('game.settings_tooltip')"
+               :on-card-selected="onCardSelected"
+               :on-action-button-click="onActionButtonClick"
+               :on-settings-button-click="onSettingsButtonClick"
+               :on-card-preview="onCardPreview"
+    />
 
     <div v-if="isGameFinished" class="endgame-backdrop">
       <end-game-modal :winners="gameState.winners as string[]" :game="gameState"
-                      :isRevengeButtonDisplayed="isWsConnected"></end-game-modal>
+                      :isRevengeButtonDisplayed="isWsConnected"/>
     </div>
   </div>
 
@@ -409,119 +363,11 @@ function closeCardPreview(): void {
     </div>
   </div>
   <choice-modal v-if="isChoiceModalVisible" :choice="choiceModalData"
-                @button-clicked="onChoiceModalButtonClick($event)"></choice-modal>
-  <card-preview-modal v-if="previewCard" :card="previewCard" @close="closeCardPreview"></card-preview-modal>
+                @button-clicked="onChoiceModalButtonClick($event)"/>
+  <card-preview-modal v-if="previewCard" :card="previewCard" @close="closeCardPreview"/>
 </template>
 
 <style scoped>
-.game {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  overflow: hidden;
-  height: 100vh;
-  position: relative;
-
-  background-image: url("../../assets/playmats/default.png");
-  background-repeat: no-repeat;
-  background-size: cover;
-  background-position: center;
-}
-
-.top-row {
-  width: 100%;
-  height: 14vh;
-
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: start;
-  column-gap: 16px;
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  padding: 8px 8px 0;
-  pointer-events: none;
-  z-index: 5;
-
-  .player-container {
-    align-items: start;
-  }
-}
-
-.bottom-row {
-  width: 100%;
-  height: max(20vh, 12vw);
-
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: end;
-  column-gap: 16px;
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  padding: 0 8px 8px;
-  pointer-events: none;
-  z-index: 5;
-
-  .player-container {
-    align-items: end;
-  }
-}
-
-.top-row .player-container,
-.top-row .top-buttons,
-.bottom-row .player-container,
-.bottom-row .player-container {
-  pointer-events: auto;
-}
-
-.top-row > .col-2,
-.top-row > .col-8,
-.bottom-row > .col-2,
-.bottom-row > .col-8 {
-  width: auto;
-  max-width: none;
-}
-
-.top-row > .col-8,
-.bottom-row > .col-8 {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 100%;
-  display: flex;
-  justify-content: center;
-  pointer-events: none;
-}
-
-.board-wrapper {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  bottom: 0;
-  display: flex;
-  padding-top: 14vh;
-  padding-bottom: max(20vh, 12vw);
-  box-sizing: border-box;
-}
-
-.player-container {
-  display: flex;
-}
-
-.top-buttons {
-  position: absolute;
-  top: 15px;
-  right: -10px;
-  display: flex;
-  justify-content: flex-end;
-  pointer-events: auto;
-  z-index: 6;
-}
-
 .settings-menu-backdrop {
   position: fixed;
   inset: 0;
@@ -577,54 +423,14 @@ function closeCardPreview(): void {
   }
 }
 
-.settings-button {
-  width: 44px;
-  height: 44px;
-
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-
-  background-color: rgba(255, 255, 255, 0.5);
-
-  border: none;
-  border-radius: 25px;
-  transition: background-color 0.3s, transform 0.2s;
-
-  svg {
-    width: 20px;
-    height: 20px;
-  }
-}
-
-.settings-button:hover {
-  background-color: rgba(255, 255, 255, 0.9);
-  transform: scale(1.05);
-}
-
-.settings-button:active {
-  background-color: #1e6f93;
-  transform: scale(0.98);
-}
-
-.endgame-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.8);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 1100;
-}
-
-/* Page d'erreur et de chargement plein écran */
+/* Error's page and of full screan loading */
 .error-page, .loading-page {
   height: 100vh;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background-color: #1a1a1a; /* Couleur sombre pour rester dans le thème */
+  background-color: #1a1a1a;
   color: white;
   text-align: center;
 }
@@ -644,7 +450,6 @@ function closeCardPreview(): void {
   background-color: #2980b9;
 }
 
-/* Petit spinner pour le chargement */
 .loader {
   border: 4px solid rgba(255, 255, 255, 0.1);
   border-left-color: #1e6f93;

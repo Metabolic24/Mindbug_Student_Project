@@ -9,6 +9,7 @@ type ChoiceType = "SIMULTANEOUS" | "FRENZY" | "BOOLEAN" | "TARGET" | "HUNTER" | 
 
 interface SimultaneousEffectsChoiceInterface {
     type: "SIMULTANEOUS"
+    playerToChoose: string
     sourceCard: undefined
     availableEffects: CardInterface[]
 }

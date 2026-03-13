@@ -1,6 +1,4 @@
 <script setup lang="ts">
-
-// Declare the interface for the data given by the parent component
 import {useI18n} from "vue-i18n";
 import EndGamePlayerSummary from "@/components/game/end-game/EndGamePlayerSummary.vue";
 import {computed} from "vue";
@@ -8,6 +6,7 @@ import {rematch} from "@/shared/RestService";
 
 const {t} = useI18n();
 
+// Declare the interface for the data given by the parent component
 interface Props {
   game: GameStateInterface
   winners: string[]
@@ -61,34 +60,35 @@ async function onRevengeClick() {
 </script>
 
 <template>
-  <div class="endgame-modal">
-    <h2 :class="titleClasses">
-      {{ title }}
-    </h2>
-    <p class="endgame-subtitle">
-      {{ subTitle }}
-    </p>
+  <div class="modal-mask">
+    <div class="modal-container endgame-modal">
+      <h2 :class="titleClasses">
+        {{ title }}
+      </h2>
+      <p class="endgame-subtitle">
+        {{ subTitle }}
+      </p>
 
-    <div class="endgame-players">
-      <end-game-player-summary :player="game.player"
-                               :is-winner="winners.includes(game.player.uuid)"></end-game-player-summary>
-      <end-game-player-summary v-if="game.ally" :player="game.ally"
-                               :is-winner="winners.includes(game.ally.uuid)"></end-game-player-summary>
-      <end-game-player-summary v-for="opponent in game.opponents" :key="opponent.uuid"
-                               :player="opponent"
-                               :is-winner="winners.includes(opponent.uuid)"></end-game-player-summary>
-    </div>
+      <div class="endgame-players">
+        <end-game-player-summary :player="game.player"
+                                 :is-winner="winners.includes(game.player.uuid)"/>
+        <end-game-player-summary v-if="game.ally" :player="game.ally"
+                                 :is-winner="winners.includes(game.ally.uuid)"/>
+        <end-game-player-summary v-for="opponent in game.opponents" :key="opponent.uuid"
+                                 :player="opponent" :is-winner="winners.includes(opponent.uuid)"/>
+      </div>
 
-    <div class="endgame-actions">
-      <button type="button" class="endgame-leave-btn" @click="$router.push({name: t('router.home')})">
-        {{ t("modal.end_game.leave_button") }}
-      </button>
-      <button v-if="isRevengeButtonDisplayed" type="button"
-              class="endgame-revenge-btn revenge-active-count"
-              @click="onRevengeClick"
-              :disabled="game.player.rematch">
-        {{ revengeButtonLabel }}
-      </button>
+      <div class="endgame-actions">
+        <button type="button" class="endgame-leave-btn" @click="$router.push({name: t('router.home')})">
+          {{ t("modal.end_game.leave_button") }}
+        </button>
+        <button v-if="isRevengeButtonDisplayed" type="button"
+                class="endgame-revenge-btn revenge-active-count"
+                @click="onRevengeClick"
+                :disabled="game.player.rematch">
+          {{ revengeButtonLabel }}
+        </button>
+      </div>
     </div>
   </div>
 </template>
