@@ -38,18 +38,18 @@ const hasDefenseDecision = computed(() => {
   <div class="container-fluid game">
     <div class="row top-row">
       <div class="col-2 player-container player-container--top">
-        <player-details :name="gameState?.opponents[0]?.name" :life-points="gameState?.opponents[0]?.lifePoints"
-                        :draw-pile-count="gameState?.opponents[0]?.drawPileCount"
-                        :mindbug-count="gameState?.opponents[0]?.mindbugCount"
+        <player-details :name="gameState.opponents[0].name" :life-points="gameState.opponents[0].lifePoints"
+                        :draw-pile-count="gameState.opponents[0].drawPileCount"
+                        :mindbug-count="gameState.opponents[0].mindbugCount"
                         :is-active="!isPlayerActive">
         </player-details>
       </div>
       <div class="col-8">
         <hand
-            :cards="gameState?.opponents[0]?.hand"
-            :opponent=true
-            :selected-card="selectedCard"
-            @card-preview="onCardPreview"
+          :cards="gameState.opponents[0].hand"
+          visibility="enemy"
+          :selected-card="selectedCard"
+          @card-preview="onCardPreview"
         ></hand>
       </div>
     </div>
@@ -67,15 +67,15 @@ const hasDefenseDecision = computed(() => {
 
     <div class="row bottom-row">
       <div class="col-2 player-container player-container--bottom">
-        <player-details :name="props.gameState?.player?.name"
-                        :life-points="props.gameState?.player?.lifePoints"
-                        :draw-pile-count="props.gameState?.player?.drawPileCount"
-                        :mindbug-count="props.gameState?.player?.mindbugCount"
+        <player-details :name="props.gameState.player.name"
+                        :life-points="props.gameState.player.lifePoints"
+                        :draw-pile-count="props.gameState.player.drawPileCount"
+                        :mindbug-count="props.gameState.player.mindbugCount"
                         :is-active="isPlayerActive">
         </player-details>
       </div>
       <div class="col-8">
-        <hand :cards="props.gameState?.player?.hand" :opponent="false" :selected-card="props.selectedCard"
+        <hand :cards="props.gameState.player.hand" visibility="self" :selected-card="props.selectedCard"
               @card-selected="props.onCardSelected($event, 'Hand')"
               @card-preview="onCardPreview">
         </hand>
