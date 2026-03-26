@@ -3,8 +3,8 @@ import Card from "@/components/game/Card.vue";
 
 interface Props {
   gameState: GameStateInterface
-  selectedCard: SelectedCardInterface
-  attackingCard: CardInterface
+  selectedCard?: SelectedCardInterface
+  attackingCard?: CardInterface
   onCardSelected: (card: CardInterface) => void
 }
 
@@ -18,57 +18,57 @@ const props = defineProps<Props>()
 
   <div class="player-zone player-1">
     <Card
-        v-for="card in props.gameState.opponents[0].board"
+        v-for="card in gameState.opponents[0].board"
         :key="card.uuid"
         :card="card"
         context="opponent-board"
         visibility="enemy"
-        :selected="card.uuid === props.selectedCard?.uuid"
-        :attacking="card.uuid === props.attackingCard?.uuid"
+        :selected="card.uuid === selectedCard?.uuid"
+        :attacking="card.uuid === attackingCard?.uuid"
         :clickable="true"
-        @click="props.onCardSelected(card)"
+        @click="onCardSelected(card)"
       />
   </div>
 
   <div class="player-zone player-2">
     <Card
-        v-for="card in props.gameState.opponents[1].board"
+        v-for="card in gameState.opponents[1].board"
         :key="card.uuid"
         :card="card"
         context="opponent-board"
         visibility="enemy"
-        :selected="card.uuid === props.selectedCard?.uuid"
-        :attacking="card.uuid === props.attackingCard?.uuid"
+        :selected="card.uuid === selectedCard?.uuid"
+        :attacking="card.uuid === attackingCard?.uuid"
         :clickable="true"
-        @click="props.onCardSelected(card)"
+        @click="onCardSelected(card)"
       />
   </div>
 
   <div class="player-zone player-3">
     <Card
-        v-for="card in props.gameState.ally.board"
+        v-for="card in (gameState.ally as PlayerInterface).board"
         :key="card.uuid"
         :card="card"
         context="player-board"
         visibility="ally"
-        :selected="card.uuid === props.selectedCard?.uuid"
-        :attacking="card.uuid === props.attackingCard?.uuid"
+        :selected="card.uuid === selectedCard?.uuid"
+        :attacking="card.uuid === attackingCard?.uuid"
         :clickable="true"
-        @click="props.onCardSelected(card)"
+        @click="onCardSelected(card)"
       />
   </div>
 
   <div class="player-zone player-4">
     <Card
-        v-for="card in props.gameState.player.board"
+        v-for="card in gameState.player.board"
         :key="card.uuid"
         :card="card"
         context="player-board"
         visibility="self"
-        :selected="card.uuid === props.selectedCard?.uuid"
-        :attacking="card.uuid === props.attackingCard?.uuid"
+        :selected="card.uuid === selectedCard?.uuid"
+        :attacking="card.uuid === attackingCard?.uuid"
         :clickable="true"
-        @click="props.onCardSelected(card)"
+        @click="onCardSelected(card)"
       />
   </div>
 
