@@ -56,7 +56,8 @@ function closeModal() {
               :game-state="gameState"
               :picked-card="pickedCard"
               :attacking-card="attackingCard"
-              :selected-card="selectedCard" @button-clicked="emit('button-clicked', $event)"
+              :selected-card="selectedCard" 
+              @button-clicked="props.onActionButtonClick($event)"
             />
 
             <div class="hand top-hand-right">
@@ -73,7 +74,7 @@ function closeModal() {
               :game-state="gameState"
               :selected-card="selectedCard"
               :attacking-card="attackingCard"
-              :on-card-selected="(card) => onCardSelected(card, 'Board')"
+              @card-selected="onCardSelected($event, 'Board')"
             />
         </div>
 
@@ -98,7 +99,7 @@ function closeModal() {
               :picked-card="pickedCard"
               :attacking-card="attackingCard"
               :selected-card="selectedCard"
-              @button-clicked="onActionButtonClick"
+              @button-clicked="onActionButtonClick($event)"
             />
 
             <div class="hand bottom-hand-right">
