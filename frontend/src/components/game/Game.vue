@@ -169,6 +169,9 @@ onMounted(async () => {
                 attackingCard.value = message.state.choice.sourceCard
             }
           }
+          if (message.state.choice?.type === "BOOLEAN") {
+            pickedCard.value = message.state.card;
+          }
           break;
         case "REMATCH": // Received when rematch has been accepted by both players
           wsConnection.close();
