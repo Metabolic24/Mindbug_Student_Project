@@ -2,7 +2,7 @@
 import BoardTeam from "@/components/game/board/BoardTeam.vue";
 import TeamDetails from "@/components/game/TeamDetails.vue";
 import Hand from "@/components/game/Hand.vue";
-import { ref, Ref } from "vue";
+import {ref, Ref} from "vue";
 import DiscardModal from "@/components/game/board/DiscardModal.vue";
 import DiscardPile from "@/components/game/board/DiscardPile.vue";
 
@@ -13,6 +13,11 @@ interface Props {
   attackingCard?: CardInterface;
   onCardSelected: (card: CardInterface, location: "Board" | "Hand") => void;
   onActionButtonClick: (actionLabel: BoardButtonsEvent) => void;
+  onCardPreview: (card: CardInterface) => void;
+
+  settingsTooltip: string;
+
+  onSettingsButtonClick: () => void;
 }
 
 const props = defineProps<Props>();
@@ -36,89 +41,101 @@ function closeModal() {
 </script>
 
 <template>
-    <div class="container-fluid game">
-        <!-- TOP ROW -->
-        <div class="top-row">
-            <div class="discard top-left-discard">
-              <discard-pile :cards="gameState.opponents[0].discard" @clicked="displayDiscardModal(gameState.opponents[0].discard, 'enemy',gameState.opponents[0].name)" position="bottom" isTeam/>
-            </div>
-            <div class="hand top-hand-left">
-              <hand :cards="gameState.opponents[0].hand" visibility="enemy" :selected-card="selectedCard"></hand>
-            </div>
+  <div class="container-fluid game">
+    <!-- TOP ROW -->
+    <div class="top-row">
+      <div class="discard top-left-discard">
+        <discard-pile :cards="gameState.opponents[0].discard"
+                      @clicked="displayDiscardModal(gameState.opponents[0].discard, 'enemy',gameState.opponents[0].name)"
+                      position="bottom" isTeam/>
+      </div>
+      <div class="hand top-hand-left">
+        <hand :cards="gameState.opponents[0].hand" visibility="enemy" :selected-card="selectedCard"></hand>
+      </div>
 
-            <TeamDetails
-              class="team-details top-team"
-              :teamLife="gameState.opponents[0].lifePoints"
-              :ally="gameState.opponents[0]"
-              :player="gameState.opponents[1]"
-              :isEnemy=true
+      <TeamDetails
+          class="team-details top-team"
+          :teamLife="gameState.opponents[0].lifePoints"
+          :ally="gameState.opponents[0]"
+          :player="gameState.opponents[1]"
+          :isEnemy=true
 
-              :game-state="gameState"
-              :picked-card="pickedCard"
-              :attacking-card="attackingCard"
-              :selected-card="selectedCard" 
-              @button-clicked="props.onActionButtonClick($event)"
-            />
+          :game-state="gameState"
+          :picked-card="pickedCard"
+          :attacking-card="attackingCard"
+          :selected-card="selectedCard"
+          @button-clicked="props.onActionButtonClick($event)"
+          :on-settings-button-click="onSettingsButtonClick"
+      />
 
-            <div class="hand top-hand-right">
-              <hand :cards="gameState.opponents[1].hand" visibility="enemy" :selected-card="selectedCard"></hand>
-            </div>
-            <div class="discard top-right-discard">
-              <discard-pile :cards="gameState.opponents[1].discard" @clicked="displayDiscardModal(gameState.opponents[1].discard, 'enemy',gameState.opponents[1].name)" position="bottom" isTeam/>
-            </div>
-        </div>
-
-        <!-- BOARD (MILIEU) -->
-        <div class="board-area">
-            <BoardTeam
-              :game-state="gameState"
-              :selected-card="selectedCard"
-              :attacking-card="attackingCard"
-              @card-selected="onCardSelected($event, 'Board')"
-            />
-        </div>
-
-        <!-- BOTTOM ROW -->
-        <div class="bottom-row">
-
-            <div class="discard bottom-left-discard">
-              <discard-pile :cards="(gameState.ally as PlayerInterface).discard" @clicked="displayDiscardModal((gameState.ally as PlayerInterface).discard, 'ally', (gameState.ally as PlayerInterface).name)" position="top" isTeam/>
-            </div>
-            <div class="hand bottom-hand-left">
-              <hand :cards="(gameState.ally as PlayerInterface).hand" visibility="ally" :selected-card="selectedCard"></hand>
-            </div>
-
-            <TeamDetails
-              class="team-details bottom-team"
-              :teamLife="gameState.player.lifePoints"
-              :ally="gameState.ally as PlayerInterface"
-              :player="gameState.player"
-              :isEnemy=false
-
-              :game-state="gameState"
-              :picked-card="pickedCard"
-              :attacking-card="attackingCard"
-              :selected-card="selectedCard"
-              @button-clicked="onActionButtonClick($event)"
-            />
-
-            <div class="hand bottom-hand-right">
-              <hand :cards="gameState.player.hand" visibility="self" :selected-card="selectedCard"
-              @card-selected="onCardSelected($event, 'Hand')"></hand>
-            </div>
-            <div class="discard bottom-right-discard">
-              <discard-pile :cards="gameState.player.discard" @clicked="displayDiscardModal(gameState.player.discard, 'self', gameState.player.name)" position="top" isTeam/>
-            </div>
-
-        </div>
+      <div class="hand top-hand-right">
+        <hand :cards="gameState.opponents[1].hand" visibility="enemy" :selected-card="selectedCard"></hand>
+      </div>
+      <div class="discard top-right-discard">
+        <discard-pile :cards="gameState.opponents[1].discard"
+                      @clicked="displayDiscardModal(gameState.opponents[1].discard, 'enemy',gameState.opponents[1].name)"
+                      position="bottom" isTeam/>
+      </div>
     </div>
-    <discard-modal
+
+    <!-- BOARD (MIDDLE) -->
+    <div class="board-area">
+      <BoardTeam
+          :game-state="gameState"
+          :selected-card="selectedCard"
+          :attacking-card="attackingCard"
+          @card-selected="onCardSelected($event, 'Board')"
+          @card-preview="onCardPreview($event)"
+      />
+    </div>
+
+    <!-- BOTTOM ROW -->
+    <div class="bottom-row">
+
+      <div class="discard bottom-left-discard">
+        <discard-pile :cards="(gameState.ally as PlayerInterface).discard"
+                      @clicked="displayDiscardModal((gameState.ally as PlayerInterface).discard, 'ally', (gameState.ally as PlayerInterface).name)"
+                      position="top" isTeam/>
+      </div>
+      <div class="hand bottom-hand-left">
+        <hand :cards="(gameState.ally as PlayerInterface).hand" visibility="ally" :selected-card="selectedCard"></hand>
+      </div>
+
+      <TeamDetails
+          class="team-details bottom-team"
+          :teamLife="gameState.player.lifePoints"
+          :ally="gameState.ally as PlayerInterface"
+          :player="gameState.player"
+          :isEnemy=false
+
+          :game-state="gameState"
+          :picked-card="pickedCard"
+          :attacking-card="attackingCard"
+          :selected-card="selectedCard"
+          @button-clicked="onActionButtonClick($event)"
+          :on-settings-button-click="onSettingsButtonClick"
+      />
+
+      <div class="hand bottom-hand-right">
+        <hand :cards="gameState.player.hand" visibility="self" :selected-card="selectedCard"
+              @card-selected="onCardSelected($event, 'Hand')"
+              @card-preview="onCardPreview($event)"></hand>
+      </div>
+      <div class="discard bottom-right-discard">
+        <discard-pile :cards="gameState.player.discard"
+                      @clicked="displayDiscardModal(gameState.player.discard, 'self', gameState.player.name)"
+                      position="top" isTeam/>
+      </div>
+    </div>
+  </div>
+
+  <discard-modal
       v-if="isDiscardModalVisible"
       :cards="discardModalData"
       :type="discardType"
       :playerName="discardPlayerName"
       @closeModal="closeModal()"
-    />
+  />
 </template>
 
 <style scoped>
@@ -144,7 +161,7 @@ function closeModal() {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  
+
 }
 
 /* BOARD */
@@ -165,17 +182,38 @@ function closeModal() {
 
   margin: 0 10px;
 
-  border: 2px solid grey;
-
   display: flex;
   justify-content: center;
   align-items: center;
 
   z-index: 1;
 }
+
 .bottom-hand-right,
-.bottom-hand-left{
+.bottom-hand-left {
   transform: translateY(-40%);
+}
+
+.bottom-hand-right :deep(.card-wrapper.bottom-card:hover) {
+  transform: translateY(-55%) scale(1.6);
+  z-index: 5;
+}
+
+.bottom-hand-right :deep(.card-wrapper.bottom-card.selected) {
+  transform: translateY(-57%) scale(1.7);
+  z-index: 10;
+}
+
+.bottom-hand-left :deep(.card-wrapper.bottom-card:hover),
+.bottom-hand-left :deep(.card-wrapper.bottom-card.selected) {
+  transform: translateY(30%) scale(1.1);
+  box-shadow: none;
+  z-index: 1;
+}
+
+.top-hand-left,
+.top-hand-right {
+  transform: translateY(65%);
 }
 
 /* TEAM DETAILS */
@@ -189,20 +227,22 @@ function closeModal() {
   display: flex;
   justify-content: center;
   align-items: center;
-  border: 2px solid blue;
 
   z-index: 2;
 
   pointer-events: none;
 }
+
 .team-details * {
   pointer-events: auto;
 }
-.top-team{
-    top: 0%;
+
+.top-team {
+  top: 0%;
 }
-.bottom-team{
-    bottom: 0%;
+
+.bottom-team {
+  bottom: 0%;
 }
 
 /* DISCARD */
@@ -213,7 +253,7 @@ function closeModal() {
   width: 8vw;
   height: 11vw;
   z-index: 3;
-  
+
 
   display: flex;
   align-items: center;

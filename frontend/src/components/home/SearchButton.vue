@@ -43,7 +43,7 @@ function searchGame(settings: GameSettingsInterface) {
     startOfflineGame(store.state.playerData?.uuid, settings.sets[0], settings.level)
         .then(gameId => {
           // Change route to 'Game' one as the server created an offline game
-          router.push({name: t('router.game'), query: {gameId}});
+          router.push({name: t('router.game'), query: {gameId, mode: settings.mode}});
         })
         .finally(() => {
           // In any way, reset button value
