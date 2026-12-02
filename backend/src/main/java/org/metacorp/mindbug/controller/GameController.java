@@ -6,6 +6,7 @@ import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.core.Response;
+import lombok.extern.slf4j.Slf4j;
 import org.metacorp.mindbug.dto.rest.ActionDTO;
 import org.metacorp.mindbug.dto.rest.DeclareAttackDTO;
 import org.metacorp.mindbug.dto.rest.PickDTO;
@@ -29,10 +30,7 @@ import org.metacorp.mindbug.service.game.AttackService;
 import org.metacorp.mindbug.service.game.ChoiceService;
 import org.metacorp.mindbug.service.game.GameStateService;
 import org.metacorp.mindbug.service.game.PlayCardService;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
-import java.util.Arrays;
 import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.UUID;
@@ -43,10 +41,9 @@ import static org.metacorp.mindbug.utils.LogUtils.getLoggablePlayer;
 /**
  * Controller for game REST API
  */
+@Slf4j
 @Path("/game")
 public class GameController {
-
-    private static final Logger LOGGER = LoggerFactory.getLogger(GameController.class);
 
     @Inject
     private GameService gameService;
@@ -54,7 +51,7 @@ public class GameController {
     @POST
     @Path("/startOffline")
     public Response startOffline(StartOfflineDTO startDTO) {
-        LOGGER.debug("Starting an offline game for player {}", startDTO.getPlayerId());
+        log.debug("Starting an offline game for player {}", startDTO.getPlayerId());
 
         try {
             Game game = gameService.createOfflineGame(startDTO.getPlayerId(), startDTO.getAiLevel(), startDTO.getCardSetName());

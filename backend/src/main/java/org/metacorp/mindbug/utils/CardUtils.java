@@ -22,7 +22,7 @@ public class CardUtils {
      */
     public static int getHighestPower(Collection<CardInstance> cards) {
         return cards.stream().map(CardInstance::getPower)
-                .reduce(0, (min, current) -> current > min ? current : min);
+                .reduce(0, (min, current) -> Math.max(current, min));
     }
 
     /**

@@ -7,22 +7,20 @@ import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.core.Response;
+import lombok.extern.slf4j.Slf4j;
 import org.metacorp.mindbug.dto.card.CardSetDTO;
 import org.metacorp.mindbug.dto.card.LightCardDTO;
 import org.metacorp.mindbug.exception.CardSetException;
 import org.metacorp.mindbug.service.CardSetService;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.util.List;
 
 /**
  * Controller for card set REST API
  */
+@Slf4j
 @Path("/sets")
 public class CardSetController {
-
-    private static final Logger LOGGER = LoggerFactory.getLogger(CardSetController.class);
 
     @Inject
     private CardSetService cardSetService;
@@ -65,7 +63,7 @@ public class CardSetController {
             cardSetService.create(cardSetDTO.getName(), cardSetDTO.getCards());
             return Response.ok().build();
         } catch (CardSetException e) {
-            LOGGER.error(e.getMessage());
+            log.error(e.getMessage());
             return Response.status(Response.Status.BAD_REQUEST).entity(e.getMessage()).build();
         }
     }
@@ -77,7 +75,7 @@ public class CardSetController {
             cardSetService.export(set);
             return Response.ok().build();
         } catch (CardSetException e) {
-            LOGGER.error(e.getMessage());
+            log.error(e.getMessage());
             return Response.status(Response.Status.BAD_REQUEST).entity(e.getMessage()).build();
         }
     }

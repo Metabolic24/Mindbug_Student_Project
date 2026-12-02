@@ -65,7 +65,7 @@ public class WsGameEndpoint extends WebSocketApplication {
             logger.info("Websocket initialized");
         } else if (playerId != null && sessions.containsKey(gameId)) {
             sessions.get(gameId).add(socket);
-            logger.info("Player {} joined the game", playerId);
+            logger.info("Player {} joined game {}", playerId, gameId);
 
             if (!isAi) {
                 GameStateDTO gameStateDTO = GameStateMapper.fromGame(game);
@@ -131,7 +131,8 @@ public class WsGameEndpoint extends WebSocketApplication {
 
         return switch (gameEvent.getType()) {
             case NEW_TURN, STATE -> gameEvent.getState().getCurrentPlayerID().equals(playerId);
-            case CARD_PICKED, WAITING_ATTACK_RESOLUTION, CHOICE -> gameEvent.getState().getChoice().getPlayerToChoose().equals(playerId);
+            case CARD_PICKED, WAITING_ATTACK_RESOLUTION, CHOICE ->
+                    gameEvent.getState().getChoice().getPlayerToChoose().equals(playerId);
             case FINISHED -> {
                 playerSocket.close();
                 yield false;
@@ -167,7 +168,7 @@ public class WsGameEndpoint extends WebSocketApplication {
                 if (sessionSockets != null) {
                     if (!socket.isAI()) {
                         sessionSockets.remove(socket);
-                        logger.info("Player {} left the game", playerId);
+                        logger.info("Player {} left game {}", playerId, gameId);
                         try {
                             gameService.endGame(playerId, gameId);
                         } catch (WebSocketException e) {
