@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import Board from "@/components/game/board/Board.vue";
-import Hand from "@/components/game/Hand.vue";
-import PlayerDetails from "@/components/game/PlayerDetails.vue";
+import Board from "@/components/game/duel/Board.vue";
+import Hand from "@/components/game/cards/Hand.vue";
+import PlayerDetails from "@/components/game/players/PlayerDetails.vue";
 import {computed} from "vue";
 
 interface Props {
@@ -103,7 +103,7 @@ const hasDefenseDecision = computed(() => {
   height: 100vh;
   position: relative;
 
-  background-image: url("../../assets/playmats/default.png");
+  background-image: url("../../../assets/playmats/default.png");
   background-repeat: no-repeat;
   background-size: cover;
   background-position: center;

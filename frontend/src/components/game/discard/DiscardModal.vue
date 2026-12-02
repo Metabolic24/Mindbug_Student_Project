@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import Card from "@/components/game/Card.vue";
+import Card from "@/components/game/cards/Card.vue";
 import {computed, ref} from "vue";
 import {Carousel, Navigation, Pagination, Slide} from "vue3-carousel"
 import "vue3-carousel/carousel.css"

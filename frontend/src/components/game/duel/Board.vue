@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import Card from "@/components/game/Card.vue";
-import DiscardPile from "@/components/game/board/DiscardPile.vue";
+import Card from "@/components/game/cards/Card.vue";
+import DiscardPile from "@/components/game/discard/DiscardPile.vue";
 import {ref, Ref} from "vue";
-import DiscardModal from "@/components/game/board/DiscardModal.vue";
-import BoardButtons from "@/components/game/board/BoardButtons.vue";
-import BoardMiddleArea from "@/components/game/board/BoardMiddleArea.vue";
+import DiscardModal from "@/components/game/discard/DiscardModal.vue";
+import BoardButtons from "@/components/game/duel/BoardButtons.vue";
+import BoardMiddleArea from "@/components/game/duel/BoardMiddleArea.vue";
 
 // Declare the interface for the data given by the parent component
 interface Props {

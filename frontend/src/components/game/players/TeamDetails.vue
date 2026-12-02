@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import BoardButtons from "@/components/game/board/BoardButtons.vue"
-import Card from "@/components/game/Card.vue";
+import BoardButtons from "@/components/game/duel/BoardButtons.vue"
+import Card from "@/components/game/cards/Card.vue";
 import {computed} from "vue";
 import {useI18n} from "vue-i18n";
 
@@ -121,7 +121,7 @@ const message = computed(() => {
 
       <!-- LIFE -->
       <div class="life">
-        <img src="@/assets/profil-in-game/hearts-game.svg" :alt="t('game.player.life_placeholder')"/>
+        <img src="../../../assets/profil-in-game/hearts-game.svg" :alt="t('game.player.life_placeholder')"/>
         <span>{{ teamLife }}</span>
       </div>
 
@@ -145,11 +145,11 @@ const message = computed(() => {
     <div class="outside left">
       <div class="mindbugs">
         <img v-for="n in ally.mindbugCount" :key="n"
-             src="@/assets/profil-in-game/mindbug.png" :alt="t('game.player.mindbug_placeholder')"/>
+             src="../../../assets/profil-in-game/mindbug.png" :alt="t('game.player.mindbug_placeholder')"/>
       </div>
 
       <div class="drawPile">
-        <img src="@/assets/profil-in-game/cardback-pile.png" :alt="t('game.player.drawPile_placeholder')"/>
+        <img src="../../../assets/profil-in-game/cardback-pile.png" :alt="t('game.player.drawPile_placeholder')"/>
         <span>{{ ally.drawPileCount }}</span>
       </div>
     </div>
@@ -157,13 +157,13 @@ const message = computed(() => {
     <!-- OUTSIDE RIGHT -->
     <div class="outside right">
       <div class="drawPile">
-        <img src="@/assets/profil-in-game/cardback-pile.png" :alt="t('game.player.drawPile_placeholder')"/>
+        <img src="../../../assets/profil-in-game/cardback-pile.png" :alt="t('game.player.drawPile_placeholder')"/>
         <span>{{ player.drawPileCount }}</span>
       </div>
 
       <div class="mindbugs">
         <img v-for="n in player.mindbugCount" :key="n"
-             src="@/assets/profil-in-game/mindbug.png" :alt="t('game.player.mindbug_placeholder')"/>
+             src="../../../assets/profil-in-game/mindbug.png" :alt="t('game.player.mindbug_placeholder')"/>
       </div>
     </div>
 

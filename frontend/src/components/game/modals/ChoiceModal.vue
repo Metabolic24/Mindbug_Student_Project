@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import {computed, ref, Ref} from "vue";
 import {useI18n} from "vue-i18n";
-import Card from "@/components/game/Card.vue";
+import Card from "@/components/game/cards/Card.vue";
 
 const {t} = useI18n();
 
