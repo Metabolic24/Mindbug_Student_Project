@@ -164,7 +164,7 @@ public class WsGameEndpoint extends WebSocketApplication {
             return;
         }
 
-        Set<UUID> votes = revengeVotesByGame.computeIfAbsent(gameId, k -> ConcurrentHashMap.newKeySet());
+        Set<UUID> votes = revengeVotesByGame.computeIfAbsent(gameId, _ -> ConcurrentHashMap.newKeySet());
         votes.add(playerId);
 
         String progressJson = mapper.writeValueAsString(Map.of(

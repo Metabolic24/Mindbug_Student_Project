@@ -1,6 +1,7 @@
 package org.metacorp.mindbug.websocket;
 
 import lombok.Getter;
+import lombok.extern.slf4j.Slf4j;
 import org.glassfish.grizzly.http.HttpRequestPacket;
 import org.glassfish.grizzly.websockets.DefaultWebSocket;
 import org.glassfish.grizzly.websockets.ProtocolHandler;
@@ -8,8 +9,6 @@ import org.glassfish.grizzly.websockets.WebSocketListener;
 import org.metacorp.mindbug.model.GameMode;
 import org.metacorp.mindbug.model.card.CardSetName;
 import org.metacorp.mindbug.utils.WsUtils;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -19,10 +18,9 @@ import static org.metacorp.mindbug.utils.WsUtils.PLAYER_ID_KEY;
 import static org.metacorp.mindbug.utils.WsUtils.PLAYER_NAME_KEY;
 import static org.metacorp.mindbug.utils.WsUtils.SETS_KEY;
 
+@Slf4j
 @Getter
 public class JoinWebSocket extends DefaultWebSocket {
-
-    private static final Logger LOGGER = LoggerFactory.getLogger(JoinWebSocket.class);
 
     private String playerId;
     private String playerName;
@@ -54,13 +52,13 @@ public class JoinWebSocket extends DefaultWebSocket {
 
         String gameMode = WsUtils.getValueFromQueryParam(GAME_MODE_KEY, this.servletRequest.getQueryString());
         if (gameMode == null){
-            LOGGER.warn("Missing parameter mode : using default configuration (1v1)");
+            log.warn("Missing parameter mode : using default configuration (1v1)");
             this.mode = GameMode.DUEL;
         } else {
             this.mode = GameMode.fromKey(gameMode);
         }
 
-        LOGGER.info("Player {} ({}) joined waiting queue for sets {} in game mode {}", playerName, playerId, sets, mode.name());
+        log.info("Player {} ({}) joined waiting queue for sets {} in game mode {}", playerName, playerId, sets, mode.name());
 
         super.onConnect();
     }

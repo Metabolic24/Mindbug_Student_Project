@@ -1,5 +1,6 @@
 package org.metacorp.mindbug.app;
 
+import lombok.extern.slf4j.Slf4j;
 import org.glassfish.grizzly.http.server.HttpServer;
 import org.glassfish.grizzly.websockets.WebSocketAddOn;
 import org.glassfish.grizzly.websockets.WebSocketEngine;
@@ -10,8 +11,6 @@ import org.glassfish.jersey.server.ResourceConfig;
 import org.metacorp.mindbug.service.GameService;
 import org.metacorp.mindbug.websocket.WsGameEndpoint;
 import org.metacorp.mindbug.websocket.WsJoinEndpoint;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.net.URI;
@@ -20,11 +19,10 @@ import java.net.URI;
  * Mindbug application that launches a REST and WS server and expects to receive REST requests to make the game progress.<br>
  * WebSockets are only used to notify client application(s) if any.
  */
+@Slf4j
 public class RestApp {
     // Ports for REST and WS servers
     private static final Integer HTTP_PORT = 8080;
-
-    private static final Logger LOGGER = LoggerFactory.getLogger(RestApp.class);
 
     /**
      * Creates the Grizzly HTTP server that exposes the JAX-RS resources defined in this application.
@@ -73,16 +71,16 @@ public class RestApp {
             server = createHttpServer();
             server.start();
 
-            LOGGER.info("Jersey app started at http://localhost:{}/{}", HTTP_PORT, "game");
-            LOGGER.info("WebSocket app started at ws://localhost:{}/{}", HTTP_PORT, "ws");
+            log.info("Jersey app started at http://localhost:{}/{}", HTTP_PORT, "game");
+            log.info("WebSocket app started at ws://localhost:{}/{}", HTTP_PORT, "ws");
 
             System.out.println("Hit enter to stop the application...");
             System.in.read();
         } finally {
             if (server != null) {
-                LOGGER.info("Closing server...");
+                log.info("Closing server...");
                 server.shutdownNow();
-                LOGGER.info("Server closed");
+                log.info("Server closed");
             }
         }
     }
