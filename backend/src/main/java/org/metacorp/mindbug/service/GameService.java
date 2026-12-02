@@ -1,6 +1,7 @@
 package org.metacorp.mindbug.service;
 
 import jakarta.inject.Inject;
+import lombok.extern.slf4j.Slf4j;
 import org.jvnet.hk2.annotations.Service;
 import org.metacorp.mindbug.exception.CardSetException;
 import org.metacorp.mindbug.exception.UnknownPlayerException;
@@ -12,8 +13,6 @@ import org.metacorp.mindbug.model.player.AiPlayer;
 import org.metacorp.mindbug.model.player.Player;
 import org.metacorp.mindbug.service.game.GameStateService;
 import org.metacorp.mindbug.service.game.StartService;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -28,10 +27,9 @@ import java.util.UUID;
 /**
  * Service to store and manage games
  */
+@Slf4j
 @Service
 public class GameService {
-
-    private static final Logger LOGGER = LoggerFactory.getLogger(GameService.class);
 
     /**
      * The map used to store active games
@@ -105,7 +103,7 @@ public class GameService {
         Game game = new Game(players);
         games.put(game.getUuid(), game);
 
-        LOGGER.debug("Game created : {}", game.getUuid());
+        log.debug("Game created : {}", game.getUuid());
 
         startService.startGame(game, setName);
 
