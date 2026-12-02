@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import Card from "@/components/game/Card.vue";
+import Card from "@/components/game/cards/Card.vue";
 import TurnWheel from "./TurnWheel.vue";
 import { computed, ref } from "vue";
 

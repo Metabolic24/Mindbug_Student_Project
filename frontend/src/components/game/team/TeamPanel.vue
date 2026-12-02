@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import BoardTeam from "@/components/game/board/BoardTeam.vue";
-import TeamDetails from "@/components/game/TeamDetails.vue";
-import Hand from "@/components/game/Hand.vue";
+import BoardTeam from "@/components/game/team/BoardTeam.vue";
+import TeamDetails from "@/components/game/players/TeamDetails.vue";
+import Hand from "@/components/game/cards/Hand.vue";
 import {ref, Ref} from "vue";
-import DiscardModal from "@/components/game/board/DiscardModal.vue";
-import DiscardPile from "@/components/game/board/DiscardPile.vue";
+import DiscardModal from "@/components/game/discard/DiscardModal.vue";
+import DiscardPile from "@/components/game/discard/DiscardPile.vue";
 
 interface Props {
   gameState: GameStateInterface;
@@ -148,7 +148,7 @@ function closeModal() {
   width: 100%;
   overflow: hidden;
 
-  background-image: url("../../assets/playmats/default.png");
+  background-image: url("../../../assets/playmats/default.png");
   background-size: cover;
 }
 

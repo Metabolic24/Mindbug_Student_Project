@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {computed} from "vue";
-import Card from "../Card.vue";
+import Card from "../cards/Card.vue";
 import {useI18n} from "vue-i18n";
 
 const {t} = useI18n();
@@ -100,8 +100,9 @@ const isImageVisible = computed(() => {
 
 // Computed value for the card that may be displayed in the middle area of the board
 const middleImage = computed((): CardInterface | undefined => {
-  if (props.gameState?.choice) {
-    return props.gameState.choice.targetCard ? props.gameState.choice.targetCard : props.gameState.choice.sourceCard
+  const choice = props.gameState.choice
+  if (choice && choice.type !== "SIMULTANEOUS") {
+    return choice.targetCard ? choice.targetCard : choice.sourceCard
   } else if (props.pickedCard) {
     return props.pickedCard
   }

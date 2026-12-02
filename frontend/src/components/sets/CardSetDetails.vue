@@ -2,8 +2,8 @@
 import {onMounted, ref, Ref} from "vue";
 import {getCardSetDetails} from "@/shared/RestService";
 import {useI18n} from "vue-i18n";
-import Card from "@/components/game/Card.vue";
-import CardPreviewModal from "@/components/game/CardPreviewModal.vue";
+import Card from "@/components/game/cards/Card.vue";
+import CardPreviewModal from "@/components/game/cards/CardPreviewModal.vue";
 
 const { t } = useI18n();
 

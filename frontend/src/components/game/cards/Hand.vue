@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import Card from "@/components/game/Card.vue";
+import Card from "@/components/game/cards/Card.vue";
 
 // Declare the interface for the data given by the parent component
 interface Props {

@@ -35,7 +35,7 @@ function getAvatar(name: string = "default") {
         <div class="mindbugContainer">
           <img
             v-for="n in mindbugCount" :key="n"
-            src="@/assets/profil-in-game/mindbug.png"
+            src="../../../assets/profil-in-game/mindbug.png"
             class="mindbugToken"
             :alt="t('game.player.mindbug_placeholder')"
             draggable="false"
@@ -45,7 +45,7 @@ function getAvatar(name: string = "default") {
         <!-- Draw pile -->
         <div class="drawPileContainer">
           <img
-            src="@/assets/profil-in-game/cardback-pile.png"
+            src="../../../assets/profil-in-game/cardback-pile.png"
             class="pileImage"
             :alt="t('game.player.drawPile_placeholder')"
             draggable="false"
@@ -58,7 +58,7 @@ function getAvatar(name: string = "default") {
     <!-- Life points -->
     <div class="lifeContainer">
       <img 
-        src="@/assets/profil-in-game/hearts-game.svg" 
+        src="../../../assets/profil-in-game/hearts-game.svg"
         class="heartImage"
         :alt="t('game.player.life_placeholder')"
         draggable="false"

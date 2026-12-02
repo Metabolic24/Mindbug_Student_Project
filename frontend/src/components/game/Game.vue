@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import CardPreviewModal from "@/components/game/CardPreviewModal.vue";
+import CardPreviewModal from "@/components/game/cards/CardPreviewModal.vue";
 import {computed, onMounted, onUnmounted, Ref, ref} from "vue";
-import DuelPanel from "./DuelPanel.vue";
-import TeamPanel from "./TeamPanel.vue";
+import DuelPanel from "@/components/game/duel/DuelPanel.vue";
+import TeamPanel from "@/components/game/team/TeamPanel.vue";
 import {
   declareAttack,
   pickCard,
@@ -12,7 +12,7 @@ import {
   resolveSingleTargetChoice,
   surrender
 } from "@/shared/RestService";
-import ChoiceModal from "@/components/game/ChoiceModal.vue";
+import ChoiceModal from "@/components/game/modals/ChoiceModal.vue";
 import {Store, useStore} from "vuex";
 import {useRouter} from "vue-router";
 import {useI18n} from "vue-i18n";
