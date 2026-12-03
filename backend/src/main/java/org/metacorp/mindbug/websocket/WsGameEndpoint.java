@@ -103,21 +103,29 @@ public class WsGameEndpoint extends WebSocketApplication {
 
             logger.debug("Game event received : {}", gameEvent.getType());
 
-            if (sessions.containsKey(gameId)) {
-                List<GameWebSocket> iaWebSockets = new ArrayList<>();
-
+            if (gameEvent.getType().equals(WsGameEventType.REMATCH)) {
                 for (GameWebSocket playerSocket : sessions.get(gameId)) {
-                    if (playerSocket.isAI()) {
-                        if (shouldAiPlayerShouldPlay(playerSocket, gameEvent)) {
-                            iaWebSockets.add(playerSocket);
-                        }
-                    } else {
-                        sendMessageToRealPlayer(playerSocket, gameEvent, mapper);
+                    if (!playerSocket.isAI()) {
+                        playerSocket.send(message);
                     }
                 }
+            } else {
+                if (sessions.containsKey(gameId)) {
+                    List<GameWebSocket> iaWebSockets = new ArrayList<>();
 
-                for (GameWebSocket playerSocket : iaWebSockets) {
-                    AiUtils.processGameEvent(playerSocket.getPlayerId(), gameEvent, gameService);
+                    for (GameWebSocket playerSocket : sessions.get(gameId)) {
+                        if (playerSocket.isAI()) {
+                            if (shouldAiPlayerShouldPlay(playerSocket, gameEvent)) {
+                                iaWebSockets.add(playerSocket);
+                            }
+                        } else {
+                            sendMessageToRealPlayer(playerSocket, gameEvent, mapper);
+                        }
+                    }
+
+                    for (GameWebSocket playerSocket : iaWebSockets) {
+                        AiUtils.processGameEvent(playerSocket.getPlayerId(), gameEvent, gameService);
+                    }
                 }
             }
         } catch (JsonProcessingException e) {

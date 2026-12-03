@@ -5,6 +5,7 @@ import lombok.Setter;
 import org.metacorp.mindbug.exception.GameStateException;
 import org.metacorp.mindbug.exception.WebSocketException;
 import org.metacorp.mindbug.model.card.CardInstance;
+import org.metacorp.mindbug.model.card.CardSetName;
 import org.metacorp.mindbug.model.choice.AbstractChoice;
 import org.metacorp.mindbug.model.effect.AfterEffectInterface;
 import org.metacorp.mindbug.model.effect.EffectQueue;
@@ -33,6 +34,7 @@ public class Game {
     private Player currentPlayer;
     private List<Player> winners;
 
+    private CardSetName setName;
     private List<CardInstance> cards;
     private List<CardInstance> bannedCards;
     private List<CardInstance> evolutionCards;
@@ -53,7 +55,7 @@ public class Game {
     /**
      * Empty constructor (WARNING: a game is not meant to be reused)
      */
-    public Game(List<Player> playersList) {
+    public Game(List<Player> playersList, CardSetName setName) {
         uuid = UUID.randomUUID();
         logger = LoggerFactory.getLogger(uuid.toString());
 
@@ -64,6 +66,8 @@ public class Game {
         effectQueue = new EffectQueue();
         players = new ArrayList<>(playersList);
         history = new ArrayList<>();
+
+        this.setName = setName;
 
         setupTeams();
     }

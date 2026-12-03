@@ -2,6 +2,7 @@ package org.metacorp.mindbug.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.websocket.DeploymentException;
+import org.metacorp.mindbug.dto.GameStateDTO;
 import org.metacorp.mindbug.dto.ws.WsGameEvent;
 import org.metacorp.mindbug.dto.ws.WsGameEventType;
 import org.metacorp.mindbug.exception.WebSocketException;
@@ -44,6 +45,43 @@ public class WebSocketService {
         } catch (IOException | URISyntaxException | DeploymentException e) {
             game.getLogger().warn("Unable to join WS : WS communication is disabled", e);
             game.setWebSocketUp(false);
+        }
+    }
+
+    /**
+     * Send an event containing the ID of the newly created game
+     *
+     * @param client  the WebSocket client to use
+     * @param newGame the new game
+     * @throws WebSocketException if an error occurred while sending game event through WebSocket
+     */
+    public static void sendRematchEvent(GameWebSocketClient client, Game newGame) throws WebSocketException {
+        boolean eventSent = false;
+        int retriesCount = 0;
+        WsGameEventType eventType = WsGameEventType.REMATCH;
+
+        while (!eventSent) {
+            GameStateDTO lightGameDto = new GameStateDTO();
+            lightGameDto.setUuid(newGame.getUuid());
+            try {
+                WsGameEvent event = new WsGameEvent(eventType, lightGameDto);
+                client.sendMessage(new ObjectMapper().writeValueAsString(event));
+                eventSent = true;
+            } catch (IOException e) {
+                if (retriesCount == 3) {
+                    String errorMessage = "Error while sending rematch game event";
+                    throw new WebSocketException(errorMessage, e);
+                } else {
+                    try {
+                        Thread.sleep(1000);
+                    } catch (InterruptedException ie) {
+                        newGame.getLogger().error("Unexpected error while waiting for WS event retry", ie);
+                    }
+
+                    retriesCount++;
+                    System.err.println("Retrying sending game event " + eventType.name() + " (" + retriesCount + "/3)");
+                }
+            }
         }
     }
 

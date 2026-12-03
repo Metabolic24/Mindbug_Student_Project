@@ -14,7 +14,9 @@ type WsMessageType =
     | "CHOICE"
     | "NEW_TURN"
     | "LP_DOWN"
-    | "FINISHED";
+    | "FINISHED"
+    | "REMATCH"
+    | "WAITING_REMATCH";
 
 interface GameStateInterface {
     uuid: string;

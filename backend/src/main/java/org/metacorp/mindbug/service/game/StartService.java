@@ -5,7 +5,6 @@ import org.jvnet.hk2.annotations.Service;
 import org.metacorp.mindbug.exception.CardSetException;
 import org.metacorp.mindbug.model.Game;
 import org.metacorp.mindbug.model.card.CardInstance;
-import org.metacorp.mindbug.model.card.CardSetName;
 import org.metacorp.mindbug.model.player.Player;
 import org.metacorp.mindbug.service.CardSetService;
 import org.metacorp.mindbug.service.HistoryService;
@@ -32,14 +31,13 @@ public class StartService {
     /**
      * Creates and start a new game for two players (using the given card set)
      *
-     * @param game    the game to initialize
-     * @param setName the card set name as CardSetName
+     * @param game the game to initialize
      * @return the created game
      */
-    public Game startGame(Game game, CardSetName setName) throws CardSetException {
+    public Game startGame(Game game) throws CardSetException {
         // Retrieve CardInstance from JSON configuration file and separate evolution cards from the other ones
         List<CardInstance> cards = game.getCards();
-        cardSetService.getCardInstances(setName.getKey()).forEach(cardInstance -> {
+        cardSetService.getCardInstances(game.getSetName().getKey()).forEach(cardInstance -> {
             if (cardInstance.getCard().getInitialCardId() != null) {
                 game.getEvolutionCards().add(cardInstance);
             } else {

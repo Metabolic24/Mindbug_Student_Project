@@ -100,12 +100,12 @@ public class GameService {
      * @throws CardSetException if an error occurs while retrieving card set
      */
     private Game createGame(List<Player> players, CardSetName setName) throws CardSetException {
-        Game game = new Game(players);
+        Game game = new Game(players, setName);
         games.put(game.getUuid(), game);
 
         log.debug("Game created : {}", game.getUuid());
 
-        startService.startGame(game, setName);
+        startService.startGame(game);
 
         return game;
     }
