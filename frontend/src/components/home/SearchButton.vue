@@ -32,8 +32,13 @@ async function searchGame(settings: GameSettingsInterface) {
 
   if (settings.offline) {
     const gameId = await startOfflineGame(store.state.playerData?.uuid, settings.sets[0], settings.level)
-    // Change route to 'Game' one as the server created an offline game
-    await router.push({name: t('router.game'), query: {gameId}});
+
+    if (gameId) {
+      // Change route to 'Game' one as the server created an offline game
+      await router.push({name: t('router.game'), query: {gameId}});
+    }
+
+    // In any way, reset button value
     searchDisabled.value = false;
   } else {
     try {

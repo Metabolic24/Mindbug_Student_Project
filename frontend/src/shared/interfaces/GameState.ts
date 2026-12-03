@@ -14,12 +14,17 @@ type WsMessageType =
     | "CHOICE"
     | "NEW_TURN"
     | "LP_DOWN"
-    | "FINISHED";
+    | "FINISHED"
+    | "REMATCH"
+    | "WAITING_REMATCH";
 
 interface GameStateInterface {
     uuid: string;
+    offline: boolean
+    duel: boolean;
+    rematchCount: number;
     player: PlayerInterface
-    ally: PlayerInterface
+    ally?: PlayerInterface
     opponents: PlayerInterface[]
     currentPlayerID: string
     winners?: string[]
