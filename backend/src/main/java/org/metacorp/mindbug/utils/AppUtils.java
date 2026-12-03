@@ -69,7 +69,7 @@ public final class AppUtils {
             players.add(new AiPlayer(playerService.createPlayer("Player4"), AiLevel.RANDOM));
         }
 
-        Game game = startService.startGame(new Game(players), CardSetName.FIRST_CONTACT);
+        Game game = startService.startGame(new Game(players, CardSetName.FIRST_CONTACT));
 
         for (Player player : game.getPlayers()) {
             AppUtils.detailedSumUpPlayer(player);

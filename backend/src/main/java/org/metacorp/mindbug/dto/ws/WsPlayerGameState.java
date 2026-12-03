@@ -17,6 +17,11 @@ import java.util.UUID;
 public class WsPlayerGameState {
 
     private UUID uuid;
+
+    private boolean offline;
+    private boolean duel;
+    private int rematchCount;
+
     private PlayerDTO player;
     private PlayerDTO ally;
     private Set<PlayerDTO> opponents;
@@ -35,6 +40,9 @@ public class WsPlayerGameState {
      */
     public WsPlayerGameState(GameStateDTO gameState, UUID playerId) {
         this.uuid = gameState.getUuid();
+        this.offline = gameState.getOffline();
+        this.duel = gameState.getPlayers().size() == 2;
+
         this.player = gameState.getPlayerById(playerId);
 
         this.currentPlayerID = gameState.getCurrentPlayerID();
@@ -51,6 +59,10 @@ public class WsPlayerGameState {
                 } else {
                     this.opponents.add(withHiddenHand(candidate));
                 }
+            }
+
+            if (candidate.getRematch() != null && candidate.getRematch()) {
+                this.rematchCount++;
             }
         }
     }

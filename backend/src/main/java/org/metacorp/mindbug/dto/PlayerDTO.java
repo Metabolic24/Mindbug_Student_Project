@@ -20,7 +20,7 @@ import java.util.UUID;
 @Setter
 @ToString
 @NoArgsConstructor
-@JsonPropertyOrder({"uuid", "name", "teamId", "lifePoints", "mindbugCount", "disabledTiming", "drawPileCount", "hand", "board", "discard"})
+@JsonPropertyOrder({"uuid", "name", "teamId", "lifePoints", "mindbugCount", "disabledTiming", "drawPileCount", "hand", "board", "discard", "rematch"})
 public class PlayerDTO {
     private UUID uuid;
     private String name;
@@ -33,6 +33,8 @@ public class PlayerDTO {
     private List<CardDTO> board;
     private List<CardDTO> discard;
     private List<CardDTO> hand;
+
+    private Boolean rematch;
 
     /**
      * Clone constructor
@@ -50,5 +52,6 @@ public class PlayerDTO {
         this.hand = clone.getHand();
         this.board = clone.getBoard();
         this.discard = clone.getDiscard();
+        this.rematch = clone.getRematch();
     }
 }

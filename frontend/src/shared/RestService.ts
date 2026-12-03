@@ -78,3 +78,7 @@ export async function resolveAction(gameId: string, cardId: string): Promise<voi
 export async function surrender(gameId: string, playerId: string): Promise<void> {
     return manageRestCall(axios.post(gameBaseUrl + "/surrender", {gameId, playerId}))
 }
+
+export async function rematch(gameId: string, playerId: string): Promise<void> {
+    return manageRestCall(axios.post(gameBaseUrl + "/rematch", {gameId, playerId}))
+}
