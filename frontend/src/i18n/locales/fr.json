@@ -100,6 +100,20 @@
         "continue": "Continuer à jouer",
         "leave": "Quitter la partie"
       }
+    },
+    "end_game": {
+      "leave_button": "Menu principal",
+      "revenge_button": "Revanche",
+      "avatar": "",
+      "health": "PV",
+      "title": {
+        "victory": "Victoire",
+        "defeat": "Défaite"
+      },
+      "subTitle": {
+        "victory": "Vous remportez la partie !",
+        "defeat": "Vous perdez la partie."
+      }
     }
   },
   "cards": {

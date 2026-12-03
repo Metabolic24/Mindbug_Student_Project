@@ -9,4 +9,6 @@ interface PlayerInterface {
     hand: CardInterface[]
     board: CardInterface[]
     discard: CardInterface[]
+
+    rematch?: boolean
 }

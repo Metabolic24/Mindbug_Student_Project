@@ -17,6 +17,7 @@ import ChoiceModal from "@/components/game/ChoiceModal.vue";
 import {Store, useStore} from "vuex";
 import {useRouter} from "vue-router";
 import {useI18n} from "vue-i18n";
+import EndGameModal from "@/components/game/end-game/EndGameModal.vue";
 
 const {t} = useI18n();
 
@@ -45,6 +46,12 @@ const displaySettingsMenu: Ref<boolean> = ref(false);
 // Reference for game state
 const gameState: Ref<GameStateInterface | undefined> = ref(undefined);
 
+// Computed values for end game modal
+const isGameFinished = computed(() => {
+  const game = gameState.value
+  return !!(game?.winners && game.winners.length > 0)
+})
+
 // Reference that holds the current player ID
 const currentPlayer: Ref<string | undefined> = ref(undefined);
 // Reference for the currently selected card
@@ -57,6 +64,7 @@ const previewCard: Ref<CardInterface | undefined> = ref(undefined);
 
 // Stores the WebSocket connection so it can be easily closed if necessary
 let wsConnection: WebSocket;
+const isWsConnected: Ref<boolean> = ref(false);
 
 
 // Computed value for choice modal data
@@ -109,6 +117,7 @@ onMounted(async () => {
   // Initializes the game WebSocket to update game state
   try {
     wsConnection = new WebSocket("ws://localhost:8080/ws/game/" + props.gameId + "?playerId=" + store.state.playerData.uuid);
+    isWsConnected.value = true
   } catch (e) {
     error.value = true;
 
@@ -123,7 +132,11 @@ onMounted(async () => {
     }
   }, 10000);
 
-  wsConnection.onmessage = (event: MessageEvent<string>) => {
+  wsConnection.onclose = async (_: CloseEvent) => {
+    isWsConnected.value = false
+  }
+
+  wsConnection.onmessage = async (event: MessageEvent<string>) => {
     try {
       // if a game is found, cancel the timer to avoid any bug
       if (gameState.value) {
@@ -165,14 +178,24 @@ onMounted(async () => {
         case "WAITING_ATTACK_RESOLUTION": // Received when waiting for attack resolution
           attackingCard.value = message.state.choice?.sourceCard;
           break;
-        case "FINISHED": // Received when the game is finished
-          wsConnection.close()
-          break;
+        case "REMATCH": // Received when rematch has been accepted by both players
+          wsConnection.close();
+
+          if (message.state.uuid) {
+            await router.push({name: "Game", query: {gameId: message.state.uuid}})
+          } else {
+            await leaveGame()
+          }
+
+          return;
           //TODO Implement remaining cases
         case "STATE": // Received after joining the WebSocket
         case "LP_DOWN": // Received when a player has lost Life Points
         case "CARD_DESTROYED": // Received when a card is destroyed
         case "EFFECT_RESOLVED": // Received when an effect is successfully resolved
+        case "FINISHED": // Received when the game stops
+        case "WAITING_REMATCH": // Received when a player accepts to rematch
+          break;
       }
 
       gameState.value = message.state;
@@ -354,6 +377,11 @@ function closeCardPreview(): void {
         ></hand>
       </div>
       <div class="col-2"></div>
+    </div>
+
+    <div v-if="isGameFinished" class="endgame-backdrop">
+      <end-game-modal :winners="gameState.winners as string[]" :game="gameState"
+                      :isRevengeButtonDisplayed="isWsConnected"></end-game-modal>
     </div>
   </div>
 
@@ -574,6 +602,16 @@ function closeCardPreview(): void {
 .settings-button:active {
   background-color: #1e6f93;
   transform: scale(0.98);
+}
+
+.endgame-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1100;
 }
 
 /* Page d'erreur et de chargement plein écran */

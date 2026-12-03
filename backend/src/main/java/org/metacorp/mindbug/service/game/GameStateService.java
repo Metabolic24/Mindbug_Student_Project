@@ -143,13 +143,11 @@ public class GameStateService {
 
         // Close the game WS connection
         GameWebSocketClient wsClient = game.getWsClient();
-        if (wsClient != null && wsClient.isConnected()) {
+        if (wsClient != null) {
             try {
                 wsClient.close();
             } catch (IOException e) {
                 game.getLogger().warn("Unexpected error while closing game WebSocket", e);
-            } finally {
-                game.setWsClient(null);
             }
         }
     }

@@ -38,6 +38,7 @@ public class GameStateMapper {
         gameStateDTO.setCurrentPlayerID(currentPlayer.getUuid());
         gameStateDTO.setPlayers(fromPlayers(game.getPlayers()));
         gameStateDTO.setForcedAttack(game.isForcedAttack());
+        gameStateDTO.setOffline(game.isOffline());
 
         // Update the choice field if needed
         if (game.getChoice() != null) {
@@ -64,6 +65,7 @@ public class GameStateMapper {
         result.setBoard(player.getBoard().stream().map(GameStateMapper::fromCard).toList());
         result.setDiscard(player.getDiscardPile().stream().map(GameStateMapper::fromCard).toList());
         result.setDisabledTiming(player.getDisabledTiming());
+        result.setRematch(player.isRematch());
 
         return result;
     }

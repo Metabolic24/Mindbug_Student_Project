@@ -25,6 +25,7 @@ public class Player {
 
     private String name;
     private Team team;
+    private boolean rematch;
 
     private List<CardInstance> hand;
     private List<CardInstance> board;
