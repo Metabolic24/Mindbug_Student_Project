@@ -129,7 +129,7 @@ public class WsGameEndpoint extends WebSocketApplication {
     private boolean shouldAiPlayerShouldPlay(UUID playerId, WsGameEvent gameEvent) {
         return switch (gameEvent.getType()) {
             case NEW_TURN, STATE -> gameEvent.getState().getCurrentPlayerID().equals(playerId);
-            case CARD_PICKED, WAITING_ATTACK_RESOLUTION, CHOICE ->
+            case CARD_PICKED, CHOICE ->
                     gameEvent.getState().getChoice().getPlayerToChoose().equals(playerId);
             default -> false;
         };

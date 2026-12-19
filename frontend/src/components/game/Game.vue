@@ -211,13 +211,16 @@ onMounted(async () => {
           attackingCard.value = undefined;
           break;
         case "CHOICE": // Received when a choice needs to be solved
-          if (message.state.choice?.type === "FRENZY") {
-            attackingCard.value = undefined;
-            selectedCard.value = undefined;
+          if (message.state.choice) {
+            switch (message.state.choice.type) {
+              case "FRENZY":
+                attackingCard.value = undefined;
+                selectedCard.value = undefined;
+                break;
+              case "BLOCK":
+                attackingCard.value = message.state.choice.sourceCard
+            }
           }
-          break;
-        case "WAITING_ATTACK_RESOLUTION": // Received when waiting for attack resolution
-          attackingCard.value = message.state.choice?.sourceCard;
           break;
         case "REMATCH": // Received when rematch has been accepted by both players
           wsConnection.close();
