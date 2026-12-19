@@ -43,18 +43,12 @@ public class CardInstance {
 
     private CardInstance initialCard;
 
-    private Set<AbstractModifier<?>> modifiers;
+    private Set<AbstractModifier<?>> modifiers = new HashSet<>();
 
     public CardInstance(Card card) {
         this.uuid = UUID.randomUUID();
         this.card = card;
-        this.power = card.getPower();
-        this.keywords = new HashSet<>(card.getKeywords());
-        this.stillTough = this.keywords.contains(CardKeyword.TOUGH);
-        this.ableToAttackTwice = this.keywords.contains(CardKeyword.FRENZY);
-        this.ableToAttack = true;
-        this.ableToBlock = true;
-        this.modifiers = new HashSet<>();
+        hardReset();
     }
 
     public List<Effect> getEffects(EffectTiming timing) {
@@ -75,14 +69,20 @@ public class CardInstance {
         power += amount;
     }
 
-    public void reset(boolean afterAttack) {
+    public void hardReset() {
+        reset(true);
+        this.stillTough = this.keywords.contains(CardKeyword.TOUGH);
+        this.ableToAttackTwice = this.keywords.contains(CardKeyword.FRENZY);
+    }
+
+    public void reset(boolean clearModifiers) {
         power = card.getPower();
         ableToAttack = true;
         ableToBlock = true;
         keywords = new HashSet<>(card.getKeywords());
 
         // Apply or clear modifiers depending on the current step
-        if (afterAttack) {
+        if (clearModifiers) {
             modifiers.clear();
         } else {
             modifiers.forEach(modifier -> modifier.apply(this));

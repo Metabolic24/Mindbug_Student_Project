@@ -56,7 +56,6 @@ public class CardServiceTest extends MindbugGameTest {
         boardCard.getCard().getEffects().put(EffectTiming.DEFEATED, new ArrayList<>(List.of(new GainEffect())));
 
         CardService.defeatCard(boardCard, game);
-        assertFalse(boardCard.isStillTough());
         assertFalse(currentPlayer.getBoard().contains(boardCard));
         assertTrue(currentPlayer.getDiscardPile().contains(boardCard));
 
@@ -80,7 +79,6 @@ public class CardServiceTest extends MindbugGameTest {
         boardCard.getCard().getEffects().put(EffectTiming.ACTION, new ArrayList<>(List.of(evolveEffect)));
 
         CardService.defeatCard(boardCard, game);
-        assertFalse(boardCard.isStillTough());
         assertFalse(currentPlayer.getBoard().contains(boardCard));
         assertTrue(currentPlayer.getDiscardPile().contains(boardCard));
         assertTrue(game.getEffectQueue().isEmpty());
@@ -99,7 +97,6 @@ public class CardServiceTest extends MindbugGameTest {
         boardCard.getCard().setInitialCardId(otherCard.getCard().getId());
 
         CardService.defeatCard(boardCard, game);
-        assertFalse(boardCard.isStillTough());
         assertFalse(currentPlayer.getBoard().contains(boardCard));
         assertFalse(currentPlayer.getDiscardPile().contains(boardCard));
         assertTrue(currentPlayer.getDiscardPile().contains(otherCard));

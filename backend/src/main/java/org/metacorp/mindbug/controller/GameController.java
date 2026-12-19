@@ -6,14 +6,17 @@ import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.core.Response;
+import lombok.extern.slf4j.Slf4j;
 import org.metacorp.mindbug.dto.rest.ActionDTO;
 import org.metacorp.mindbug.dto.rest.DeclareAttackDTO;
 import org.metacorp.mindbug.dto.rest.PickDTO;
+import org.metacorp.mindbug.dto.rest.RematchDTO;
 import org.metacorp.mindbug.dto.rest.StartOfflineDTO;
 import org.metacorp.mindbug.dto.rest.SurrenderDTO;
 import org.metacorp.mindbug.dto.rest.choice.BooleanAnswerDTO;
 import org.metacorp.mindbug.dto.rest.choice.MultipleTargetAnswerDTO;
 import org.metacorp.mindbug.dto.rest.choice.SingleTargetAnswerDTO;
+import org.metacorp.mindbug.dto.ws.WsGameEventType;
 import org.metacorp.mindbug.exception.CardSetException;
 import org.metacorp.mindbug.exception.GameStateException;
 import org.metacorp.mindbug.exception.UnknownPlayerException;
@@ -24,18 +27,17 @@ import org.metacorp.mindbug.model.card.CardInstance;
 import org.metacorp.mindbug.model.choice.ChoiceType;
 import org.metacorp.mindbug.model.player.Player;
 import org.metacorp.mindbug.service.GameService;
+import org.metacorp.mindbug.service.WebSocketService;
 import org.metacorp.mindbug.service.game.ActionService;
 import org.metacorp.mindbug.service.game.AttackService;
 import org.metacorp.mindbug.service.game.ChoiceService;
 import org.metacorp.mindbug.service.game.GameStateService;
 import org.metacorp.mindbug.service.game.PlayCardService;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
-import java.util.Arrays;
 import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import static org.metacorp.mindbug.utils.LogUtils.getLoggableCard;
 import static org.metacorp.mindbug.utils.LogUtils.getLoggablePlayer;
@@ -43,10 +45,9 @@ import static org.metacorp.mindbug.utils.LogUtils.getLoggablePlayer;
 /**
  * Controller for game REST API
  */
+@Slf4j
 @Path("/game")
 public class GameController {
-
-    private static final Logger LOGGER = LoggerFactory.getLogger(GameController.class);
 
     @Inject
     private GameService gameService;
@@ -54,7 +55,7 @@ public class GameController {
     @POST
     @Path("/startOffline")
     public Response startOffline(StartOfflineDTO startDTO) {
-        LOGGER.debug("Starting an offline game for player {}", startDTO.getPlayerId());
+        log.debug("Starting an offline game for player {}", startDTO.getPlayerId());
 
         try {
             Game game = gameService.createOfflineGame(startDTO.getPlayerId(), startDTO.getAiLevel(), startDTO.getCardSetName());
@@ -72,6 +73,68 @@ public class GameController {
     public Response status(@PathParam(value = "gameId") UUID gameId) {
         Game game = gameService.findById(gameId);
         return Response.ok(GameStateMapper.fromGame(game)).build();
+    }
+
+    @POST
+    @Path("/rematch")
+    public Response rematch(RematchDTO body) {
+        if (body.getGameId() == null || body.getPlayerId() == null) {
+            return Response.status(Response.Status.BAD_REQUEST).entity("Missing request data").build();
+        }
+
+        Game currentGame = gameService.findById(body.getGameId());
+        if (currentGame == null) {
+            return Response.status(Response.Status.BAD_REQUEST).entity("Requested game not found").build();
+        }
+
+        Optional<Player> playerOpt = currentGame.getPlayers().stream()
+                .filter(player -> player.getUuid().equals(body.getPlayerId()))
+                .findFirst();
+        if (playerOpt.isPresent()) {
+            Player currentPlayer = playerOpt.get();
+            if (!currentPlayer.isRematch()) {
+                currentPlayer.setRematch(true);
+
+                boolean rematchReady = true;
+                for (Player player : currentGame.getPlayers()) {
+                    if (!player.isRematch() && !player.isAI()) {
+                        rematchReady = false;
+                        break;
+                    }
+                }
+
+                if (rematchReady) {
+                    try {
+                        Game newGame = currentGame.isOffline() ?
+                                gameService.createOfflineGame(currentPlayer.getUuid(), currentGame.getAiLevel(), currentGame.getSetName()) :
+                                gameService.createGame(currentGame.getPlayers().stream().map(Player::getUuid).collect(Collectors.toSet()), currentGame.getSetName());
+                        WebSocketService.sendRematchEvent(currentGame, newGame);
+                    } catch (UnknownPlayerException e) {
+                        log.warn("Unable to start a new game due to unknown player issue", e);
+                        return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity("Unknown player ID").build();
+                    } catch (CardSetException e) {
+                        log.warn("Unable to start a new game due to card set issue", e);
+                        return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity("Unable to start new game due to card set issue").build();
+                    } catch (WebSocketException e) {
+                        log.warn("Unable to send WebSocket message for the new game", e);
+                        return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity("Unable to start new game due to webSocket issue").build();
+                    }
+                } else {
+                    try {
+                        WebSocketService.sendGameEvent(WsGameEventType.WAITING_REMATCH, currentGame);
+                    } catch (WebSocketException e) {
+                        log.warn("Unable to send WebSocket message for rematch notification", e);
+                        return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity("Unable to send rematch notification due to webSocket issue").build();
+                    }
+                }
+
+                return Response.ok().build();
+            } else {
+                return Response.status(Response.Status.BAD_REQUEST).entity("Already waiting for opponent approval").build();
+            }
+        } else {
+            return Response.status(Response.Status.BAD_REQUEST).entity("Unknown player ID").build();
+        }
     }
 
     @POST

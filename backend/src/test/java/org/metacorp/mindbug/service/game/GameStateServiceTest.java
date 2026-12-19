@@ -96,11 +96,12 @@ public class GameStateServiceTest extends MindbugGameTest {
     @Test
     public void refreshGameState_multiplePassiveEffects() throws WebSocketException, GameStateException, CardSetException {
         // Create a new game manually, as we need to get some specific cards
+        CardSetName cardSetName = CardSetName.FIRST_CONTACT;
         Player currentPlayer = new Player(playerService.createPlayer("player1"));
         Player opponent = new Player(playerService.createPlayer("player2"));
-        game = new Game(Arrays.asList(currentPlayer, opponent));
+        game = new Game(Arrays.asList(currentPlayer, opponent), cardSetName);
         game.setCurrentPlayer(currentPlayer);
-        game.setCards(cardSetService.getCardInstances(CardSetName.FIRST_CONTACT.getKey()));
+        game.setCards(cardSetService.getCardInstances(cardSetName.getKey()));
 
         CardInstance card1 = findCard("FROBLIN INSTIGATOR");
         CardInstance card2 = findCard("SHARKY GRAB-DOG-MUMMYPUS");

@@ -2,14 +2,13 @@ package org.metacorp.mindbug.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.type.CollectionType;
+import lombok.extern.slf4j.Slf4j;
 import org.jvnet.hk2.annotations.Service;
 import org.metacorp.mindbug.dto.card.LightCardDTO;
 import org.metacorp.mindbug.exception.CardSetException;
 import org.metacorp.mindbug.mapper.CardMapper;
 import org.metacorp.mindbug.model.card.Card;
 import org.metacorp.mindbug.model.card.CardInstance;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.io.File;
 import java.io.IOException;
@@ -29,10 +28,9 @@ import java.util.stream.Collectors;
 /**
  * Utility for card sets
  */
+@Slf4j
 @Service
 public class CardSetService {
-
-    private static final Logger LOGGER = LoggerFactory.getLogger(CardSetService.class);
 
     private static final ObjectMapper MAPPER = new ObjectMapper();
     private static final CollectionType COLLECTION_TYPE = MAPPER.getTypeFactory().constructCollectionType(List.class, Card.class);
@@ -59,7 +57,7 @@ public class CardSetService {
         try {
             loadCardSets();
         } catch (CardSetException e) {
-            LOGGER.error(e.getMessage());
+            log.error(e.getMessage());
             throw new RuntimeException(e);
         }
     }
@@ -102,7 +100,7 @@ public class CardSetService {
             });
         } catch (IOException e) {
             String errorMessage = MessageFormat.format("Unable to load cards from file {0}", cardSetFile.getName());
-            LOGGER.error(errorMessage, e);
+            log.error(errorMessage, e);
             throw new CardSetException(e);
         }
     }
@@ -145,7 +143,7 @@ public class CardSetService {
 
         if (setCards == null) {
             String errorMessage = MessageFormat.format("{0} card set not found", cardSetName);
-            LOGGER.error(errorMessage);
+            log.error(errorMessage);
             throw new CardSetException(errorMessage);
         }
 

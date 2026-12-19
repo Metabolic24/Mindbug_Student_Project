@@ -65,7 +65,7 @@ public class MindbugGameTest {
     }
 
     protected Game startGame(Player player1, Player player2, CardSetName cardSetName) throws CardSetException {
-        Game game = startService.startGame(new Game(Arrays.asList(player1, player2)), cardSetName);
+        Game game = startService.startGame(new Game(Arrays.asList(player1, player2), cardSetName));
         gameId = game.getUuid();
         return game;
     }
@@ -75,7 +75,7 @@ public class MindbugGameTest {
     }
 
     protected Game startGame2v2(Player player1, Player player2,Player player3, Player player4, CardSetName cardSetName) throws CardSetException {
-        Game game = startService.startGame(new Game(Arrays.asList(player1, player2, player3, player4)), cardSetName);
+        Game game = startService.startGame(new Game(Arrays.asList(player1, player2, player3, player4), cardSetName));
         gameId = game.getUuid();
         return game;
     }

@@ -6,7 +6,7 @@ import CardPreviewModal from "@/components/game/CardPreviewModal.vue";
 import {computed, onMounted, onUnmounted, Ref, ref} from "vue";
 import {
   declareAttack,
-  pickCard,
+  pickCard, rematch,
   resolveAction,
   resolveBoolean,
   resolveMultipleTargetChoice,
@@ -45,6 +45,54 @@ const displaySettingsMenu: Ref<boolean> = ref(false);
 // Reference for game state
 const gameState: Ref<GameStateInterface> = ref(undefined);
 
+// Computed values for end game modal
+const isGameFinished = computed(() => {
+  const game = gameState.value
+  return !!(game?.winners && game.winners.length > 0)
+})
+
+const winningPlayer = computed(() => {
+  const game = gameState.value
+  if (!game?.winners?.length) {
+    return undefined
+  }
+  const w = new Set(game.winners)
+  if (w.has(game.player.uuid)) {
+    return game.player
+  }
+  return game.opponents?.[0]
+})
+
+const losingPlayer = computed(() => {
+  const game = gameState.value
+  if (!game?.winners?.length) {
+    return undefined
+  }
+  const w = new Set(game.winners)
+  if (!w.has(game.player.uuid)) {
+    return game.player
+  }
+  return game.opponents?.[0]
+})
+
+const revengeButtonLabel = computed(() => {
+  const game = gameState.value
+
+  if (game?.offline) {
+    return "Revenge"
+  } else {
+    const max = game.duel ? 2 : 4;
+    return `Revenge (${game.rematchCount}/${max})`
+  }
+})
+
+/* Only display revenge button if WebSocket connection is not closed.
+ * If it is, it means that at least one opponent disconnected, so rematch is not possible */
+const isRevengeButtonDisplayed = computed(() => {
+  return gameState.value?.winners && gameState.value.winners.length > 0
+      && isWsConnected.value
+})
+
 // Reference that holds the current player ID
 const currentPlayer: Ref<string> = ref(undefined);
 // Reference for the currently selected card
@@ -57,6 +105,7 @@ const previewCard: Ref<CardInterface> = ref(undefined);
 
 // Stores the WebSocket connection so it can be easily closed if necessary
 let wsConnection: WebSocket;
+const isWsConnected: Ref<boolean> = ref(false);
 
 
 // Computed value for choice modal data
@@ -109,6 +158,7 @@ onMounted(async () => {
   // Initializes the game WebSocket to update game state
   try {
     wsConnection = new WebSocket("ws://localhost:8080/ws/game/" + props.gameId + "?playerId=" + store.state.playerData.uuid);
+    isWsConnected.value = true
   } catch (e) {
     error.value = true;
 
@@ -123,7 +173,11 @@ onMounted(async () => {
     }
   }, 10000);
 
-  wsConnection.onmessage = (event: MessageEvent<string>) => {
+  wsConnection.onclose = async (_: CloseEvent) => {
+    isWsConnected.value = false
+  }
+
+  wsConnection.onmessage = async (event: MessageEvent<string>) => {
     try {
       // if a game is found, cancel the timer to avoid any bug
       if (gameState.value) {
@@ -157,21 +211,34 @@ onMounted(async () => {
           attackingCard.value = undefined;
           break;
         case "CHOICE": // Received when a choice needs to be solved
-          if (message.state.choice?.type === "FRENZY") {
-            attackingCard.value = undefined;
-            selectedCard.value = undefined;
+          if (message.state.choice) {
+            switch (message.state.choice.type) {
+              case "FRENZY":
+                attackingCard.value = undefined;
+                selectedCard.value = undefined;
+                break;
+              case "BLOCK":
+                attackingCard.value = message.state.choice.sourceCard
+            }
           }
           break;
-        case "FINISHED": // Received when the game is finished
-          wsConnection.close()
-          break;
+        case "REMATCH": // Received when rematch has been accepted by both players
+          wsConnection.close();
+
+          if (message.state.uuid) {
+            await router.push({name: "Game", query: {gameId: message.state.uuid}})
+          } else {
+            await leaveGame()
+          }
+
+          return;
           //TODO Implement remaining cases
         case "STATE": // Received after joining the WebSocket
         case "LP_DOWN": // Received when a player has lost Life Points
         case "CARD_DESTROYED": // Received when a card is destroyed
         case "EFFECT_RESOLVED": // Received when an effect is successfully resolved
-        case "WAITING_ATTACK_RESOLUTION": // Received when waiting for attack resolution
-          attackingCard.value = message.state.choice?.sourceCard;
+        case "FINISHED": // Received when the game stops
+        case "WAITING_REMATCH": // Received when a player accepts to rematch
           break;
       }
 
@@ -250,9 +317,9 @@ function onActionButtonClick(buttonEvent: BoardButtonsEvent) {
 async function onChoiceModalButtonClick(cards: CardInterface[]) {
   const game = gameState.value
 
-  if (game.choice.type === "SIMULTANEOUS") {
+  if (game.choice?.type === "SIMULTANEOUS") {
     await resolveSingleTargetChoice(game.uuid, cards[0].uuid)
-  } else if (game.choice.type === "TARGET") {
+  } else if (game.choice?.type === "TARGET") {
     await resolveMultipleTargetChoice(game.uuid, cards.map(card => card.uuid))
   }
 }
@@ -281,6 +348,28 @@ function onCardPreview(card: CardInterface): void {
 
 function closeCardPreview(): void {
   previewCard.value = undefined
+}
+
+// Get avatar picture for end game modal
+function getAvatar(name?: string) {
+  const fileName = name ? `${name}.jpg` : "default.jpg"
+  return new URL(`../../assets/avatars/${fileName}`, import.meta.url).toString()
+}
+
+function onAvatarError(event: Event) {
+  const img = event.target as HTMLImageElement
+  const fallback = getAvatar()
+
+  if (img && img.src !== fallback) {
+    img.src = fallback
+  }
+}
+
+async function onRevengeClick() {
+  const game = gameState.value
+  if (game?.winners) {
+    await rematch(game.uuid, game.player.uuid)
+  }
 }
 
 </script>
@@ -354,6 +443,62 @@ function closeCardPreview(): void {
         ></hand>
       </div>
       <div class="col-2"></div>
+    </div>
+
+    <div v-if="isGameFinished" class="endgame-backdrop">
+      <div class="endgame-modal">
+        <h2 class="endgame-title" :class="gameState.winners?.includes(gameState.player.uuid) ? 'text-victory' : 'text-defeat'">
+          {{ gameState.winners?.includes(gameState.player.uuid) ? 'Victory' : 'Defeat' }}
+        </h2>
+        <p class="endgame-subtitle">
+          {{ gameState.winners?.includes(gameState.player.uuid) ? 'You won the game!' : 'You lost the game.' }}
+        </p>
+
+        <div class="endgame-players">
+          <div class="endgame-player">
+            <img
+                class="endgame-avatar"
+                :src="getAvatar(winningPlayer?.name)"
+                @error="onAvatarError"
+                alt="Winner avatar"
+                draggable="false"
+            >
+            <div class="endgame-name">{{ winningPlayer?.name }}</div>
+            <div class="endgame-hp">{{ winningPlayer?.lifePoints }} HP</div>
+            <div class="endgame-role text-victory">Winner</div>
+          </div>
+          <div class="endgame-player">
+            <img
+                class="endgame-avatar"
+                :src="getAvatar(losingPlayer?.name)"
+                @error="onAvatarError"
+                alt="Loser avatar"
+                draggable="false"
+            >
+            <div class="endgame-name">{{ losingPlayer?.name }}</div>
+            <div class="endgame-hp">{{ losingPlayer?.lifePoints }} HP</div>
+            <div class="endgame-role text-defeat">Loser</div>
+          </div>
+        </div>
+
+        <div class="endgame-actions">
+          <button type="button" class="endgame-leave-btn" @click="router.push({name: t('router.home')})">
+            Leave game
+          </button>
+          <button
+              v-if="isRevengeButtonDisplayed"
+              type="button"
+              class="endgame-revenge-btn"
+              :class="{
+                  'revenge-active-count': true
+                }"
+              @click="onRevengeClick"
+              :disabled="gameState?.player?.rematch"
+          >
+            {{ revengeButtonLabel }}
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -574,6 +719,137 @@ function closeCardPreview(): void {
 .settings-button:active {
   background-color: #1e6f93;
   transform: scale(0.98);
+}
+
+.endgame-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1100;
+}
+
+.endgame-modal {
+  background: rgba(15, 23, 42, 0.98);
+  padding: 2.5rem 3rem;
+  border-radius: 16px;
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.6);
+  max-width: 700px;
+  width: 90%;
+  text-align: center;
+  color: #f9fafb;
+}
+
+.endgame-title {
+  font-size: 2.4rem;
+  margin-bottom: 0.25rem;
+}
+
+.endgame-subtitle {
+  margin-bottom: 1.5rem;
+  opacity: 0.85;
+}
+
+.endgame-players {
+  display: flex;
+  justify-content: center;
+  gap: 2rem;
+  margin-bottom: 2rem;
+  flex-wrap: wrap;
+}
+
+.endgame-player {
+  background: rgba(15, 23, 42, 0.9);
+  border-radius: 12px;
+  padding: 1rem 1.5rem;
+  min-width: 180px;
+}
+
+.endgame-avatar {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid #fbbf24;
+  margin-bottom: 0.5rem;
+}
+
+.endgame-name {
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.endgame-hp {
+  margin-top: 0.25rem;
+  font-size: 0.95rem;
+}
+
+.endgame-role {
+  margin-top: 0.5rem;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  opacity: 0.8;
+}
+
+.endgame-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: center;
+  align-items: center;
+}
+
+.endgame-leave-btn {
+  padding: 0.6rem 2rem;
+  border-radius: 999px;
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 1rem;
+  color: #fff;
+  background: #dc2626;
+  transition: background 0.2s, transform 0.1s;
+}
+
+.endgame-leave-btn:hover {
+  background: #b91c1c;
+  transform: translateY(-1px);
+}
+
+.endgame-leave-btn:active {
+  transform: translateY(0);
+}
+
+.endgame-revenge-btn {
+  padding: 0.6rem 2rem;
+  border-radius: 999px;
+  border: 2px solid #fbbf24;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 1rem;
+  color: #fef3c7;
+  background: rgba(251, 191, 36, 0.12);
+  transition: background 0.2s, transform 0.1s, box-shadow 0.25s;
+}
+
+.endgame-revenge-btn:hover:enabled {
+  background: rgba(251, 191, 36, 0.22);
+  transform: translateY(-1px);
+}
+
+.endgame-revenge-btn.revenge-active-count {
+  box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.45);
+}
+
+.text-victory {
+  color: #22c55e;
+}
+
+.text-defeat {
+  color: #ef4444;
 }
 
 /* Page d'erreur et de chargement plein écran */

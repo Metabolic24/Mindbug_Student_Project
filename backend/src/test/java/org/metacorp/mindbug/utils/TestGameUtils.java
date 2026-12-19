@@ -50,9 +50,10 @@ public class TestGameUtils {
     }
 
     private static Game prepareCustomGame(List<Player> players, CardSetService cardSetService) throws CardSetException {
-        game = new Game(players);
+        CardSetName cardSetName = CardSetName.FIRST_CONTACT;
+        game = new Game(players, cardSetName);
 
-        List<CardInstance> cards = cardSetService.getCardInstances(CardSetName.FIRST_CONTACT.getKey());
+        List<CardInstance> cards = cardSetService.getCardInstances(cardSetName.getKey());
         Collections.shuffle(cards);
         game.setCards(cards);
 

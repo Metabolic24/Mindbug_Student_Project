@@ -1,5 +1,6 @@
 package org.metacorp.mindbug.websocket;
 
+import lombok.extern.slf4j.Slf4j;
 import org.glassfish.grizzly.http.HttpRequestPacket;
 import org.glassfish.grizzly.websockets.DataFrame;
 import org.glassfish.grizzly.websockets.ProtocolHandler;
@@ -12,8 +13,6 @@ import org.metacorp.mindbug.model.Game;
 import org.metacorp.mindbug.model.GameMode;
 import org.metacorp.mindbug.model.card.CardSetName;
 import org.metacorp.mindbug.service.GameService;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -25,9 +24,8 @@ import java.util.Queue;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+@Slf4j
 public class WsJoinEndpoint extends WebSocketApplication {
-
-    private static final Logger LOGGER = LoggerFactory.getLogger(WsJoinEndpoint.class);
 
     private final Map<GameMode, Map<CardSetName, Queue<JoinWebSocket>>> joinQueues = new HashMap<>();
 
@@ -99,7 +97,7 @@ public class WsJoinEndpoint extends WebSocketApplication {
 
             sockets.forEach(player -> player.send(game.getUuid().toString()));
         } catch (UnknownPlayerException | CardSetException e) {
-            LOGGER.warn("Unable to start a new game", e);
+            log.warn("Unable to start a new game", e);
         }
 
         //TODO Maybe implement a timeout system
@@ -122,7 +120,7 @@ public class WsJoinEndpoint extends WebSocketApplication {
             joinQueue.removeAll(matchingSessions);
         }
 
-        LOGGER.debug("Player {} ({}) left waiting queue", socket.getPlayerName(), socket.getPlayerId());
+        log.debug("Player {} ({}) left waiting queue", socket.getPlayerName(), socket.getPlayerId());
 
         super.onClose(socket, frame);
     }

@@ -11,6 +11,7 @@ import org.metacorp.mindbug.model.choice.BlockChoice;
 import org.metacorp.mindbug.model.effect.EffectTiming;
 import org.metacorp.mindbug.model.effect.EffectsToApply;
 import org.metacorp.mindbug.model.player.AiPlayer;
+import org.metacorp.mindbug.model.player.Player;
 import org.metacorp.mindbug.service.GameService;
 import org.metacorp.mindbug.service.game.ActionService;
 import org.metacorp.mindbug.service.game.AttackService;
@@ -20,20 +21,18 @@ import org.slf4j.Logger;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 
 public class AiUtils {
 
-    public static void processGameEvent(UUID playerId, WsGameEvent gameEvent, GameService gameService) {
+    public static void processGameEvent(Player player, WsGameEvent gameEvent, GameService gameService) {
         Game game = gameService.findById(gameEvent.getState().getUuid());
-        AiPlayer player = (AiPlayer) GameService.findPlayerById(playerId, game);
+        AiPlayer aiPlayer = (AiPlayer) player;
 
         try {
             switch (gameEvent.getType()) {
-                case NEW_TURN, STATE -> resolveTurn(game, player);
-                case CARD_PICKED -> resolveMindbug(game, player);
-                case WAITING_ATTACK_RESOLUTION -> resolveAttack(game, player);
-                case CHOICE -> resolveChoice(game, player);
+                case NEW_TURN, STATE -> resolveTurn(game, aiPlayer);
+                case CARD_PICKED -> resolveMindbug(game, aiPlayer);
+                case CHOICE -> resolveChoice(game, aiPlayer);
                 default -> {
                     // Nothing to do
                 }
@@ -79,18 +78,6 @@ public class AiUtils {
     }
 
     /**
-     * Resolve an attack in a manual/automatic game
-     *
-     * @param game the current game
-     * @throws GameStateException if an error occurs during the game execution
-     */
-    private static void resolveAttack(Game game, AiPlayer aiPlayer) throws GameStateException, WebSocketException {
-        List<CardInstance> availableBlockers = ((BlockChoice) game.getChoice()).getBlockersMap().get(aiPlayer);
-        CardInstance chosenBlocker = aiPlayer.getResolver().chooseBlocker(new ArrayList<>(availableBlockers), game);
-        ChoiceService.resolveChoice(chosenBlocker == null ? null : chosenBlocker.getUuid(), game);
-    }
-
-    /**
      * Resolve the current choice
      *
      * @param game the current game
@@ -127,5 +114,23 @@ public class AiUtils {
                 }
             }
         }
+    }
+
+    /**
+     * Resolve an attack in a manual/automatic game
+     *
+     * @param game the current game
+     * @throws GameStateException if an error occurs during the game execution
+     */
+    private static void resolveAttack(Game game, AiPlayer aiPlayer) throws GameStateException, WebSocketException {
+        // Update choice status as we don't want to process it twice
+        BlockChoice blockChoice = (BlockChoice) game.getChoice();
+
+        // Choose a blocker from the available ones
+        List<CardInstance> availableBlockers = blockChoice.getBlockersMap().get(aiPlayer);
+        CardInstance chosenBlocker = aiPlayer.getResolver().chooseBlocker(new ArrayList<>(availableBlockers), game);
+
+        // Resolve block choice
+        ChoiceService.resolveChoice(chosenBlocker == null ? null : chosenBlocker.getUuid(), game);
     }
 }

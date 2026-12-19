@@ -1,6 +1,7 @@
 package org.metacorp.mindbug.service;
 
 import jakarta.inject.Inject;
+import lombok.extern.slf4j.Slf4j;
 import org.jvnet.hk2.annotations.Service;
 import org.metacorp.mindbug.exception.CardSetException;
 import org.metacorp.mindbug.exception.UnknownPlayerException;
@@ -12,8 +13,6 @@ import org.metacorp.mindbug.model.player.AiPlayer;
 import org.metacorp.mindbug.model.player.Player;
 import org.metacorp.mindbug.service.game.GameStateService;
 import org.metacorp.mindbug.service.game.StartService;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -28,10 +27,9 @@ import java.util.UUID;
 /**
  * Service to store and manage games
  */
+@Slf4j
 @Service
 public class GameService {
-
-    private static final Logger LOGGER = LoggerFactory.getLogger(GameService.class);
 
     /**
      * The map used to store active games
@@ -51,7 +49,7 @@ public class GameService {
      * @param player2Id the second player ID
      * @return the created Game
      * @throws UnknownPlayerException if at least one player could not be found in the database
-     * @throws CardSetException if an error occurs while retrieving card set
+     * @throws CardSetException       if an error occurs while retrieving card set
      */
     public Game createGame(UUID player1Id, UUID player2Id) throws UnknownPlayerException, CardSetException {
         return createGame(new HashSet<>(Arrays.asList(player1Id, player2Id)), CardSetName.FIRST_CONTACT);
@@ -64,7 +62,7 @@ public class GameService {
      * @param setName   the card set to be used for this game
      * @return the created Game
      * @throws UnknownPlayerException if at least one player could not be found in the database
-     * @throws CardSetException if an error occurs while retrieving card set
+     * @throws CardSetException       if an error occurs while retrieving card set
      */
     public Game createGame(Set<UUID> playerIds, CardSetName setName) throws UnknownPlayerException, CardSetException {
         List<Player> players = new ArrayList<>();
@@ -72,42 +70,44 @@ public class GameService {
             players.add(new Player(playerService.getPlayer(playerId)));
         }
 
-        return createGame(players, setName);
+        return createGame(players, setName, null);
     }
 
     /**
      * Create a new game
      *
      * @param player1Id the first player ID
-     * @param aiLevel the AI level
+     * @param aiLevel   the AI level
      * @param setName   the card set to be used for this game
      * @return the created Game
      * @throws UnknownPlayerException if at least one player could not be found in the database
-     * @throws CardSetException if an error occurs while retrieving card set
+     * @throws CardSetException       if an error occurs while retrieving card set
      */
     public Game createOfflineGame(UUID player1Id, AiLevel aiLevel, CardSetName setName) throws UnknownPlayerException, CardSetException {
         List<Player> players = new ArrayList<>();
         players.add(new Player(playerService.getPlayer(player1Id)));
         players.add(new AiPlayer(playerService.getAiPlayer(), aiLevel));
 
-        return createGame(players, setName);
+        return createGame(players, setName, aiLevel);
     }
 
     /**
      * Create a new game
      *
      * @param players the players list
-     * @param setName   the card set to be used for this game
+     * @param setName the card set to be used for this game
+     * @param aiLevel the AI level
      * @return the created Game
      * @throws CardSetException if an error occurs while retrieving card set
      */
-    private Game createGame(List<Player> players, CardSetName setName) throws CardSetException {
-        Game game = new Game(players);
+    private Game createGame(List<Player> players, CardSetName setName, AiLevel aiLevel) throws CardSetException {
+        Game game = new Game(players, setName);
+        game.setAiLevel(aiLevel);
         games.put(game.getUuid(), game);
 
-        LOGGER.debug("Game created : {}", game.getUuid());
+        log.debug("Game created : {}", game.getUuid());
 
-        startService.startGame(game, setName);
+        startService.startGame(game);
 
         return game;
     }

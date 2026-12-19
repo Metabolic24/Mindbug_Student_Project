@@ -95,7 +95,7 @@ public class AttackService {
                             resolveAttack(attackCard, null, game);
                         } else {
                             game.setChoice(new BlockChoice(attackCard, getAvailableBlockers(attackCardOwner, availableBlockersMap, game), availableBlockersMap));
-                            WebSocketService.sendGameEvent(WsGameEventType.WAITING_ATTACK_RESOLUTION, game);
+                            WebSocketService.sendGameEvent(WsGameEventType.CHOICE, game);
                         }
                     }
                 } else {
@@ -191,15 +191,18 @@ public class AttackService {
 
             if ((attackCard.getPower() > defendCard.getPower() && !reversedFight)
                     || (attackCard.getPower() < defendCard.getPower() && reversedFight)) {
+                // Check poisonous before defeating card, as it may change due to card reset
+                boolean isAttackerDefeated = defendCard.hasKeyword(CardKeyword.POISONOUS);
                 CardService.defeatCard(defendCard, game);
 
-                if (defendCard.hasKeyword(CardKeyword.POISONOUS)) {
+                if (isAttackerDefeated) {
                     CardService.defeatCard(attackCard, game);
                 }
             } else {
+                boolean isDefenderDefeated = attackCard.hasKeyword(CardKeyword.POISONOUS) || attackCard.getPower() == defendCard.getPower();
                 CardService.defeatCard(attackCard, game);
 
-                if (attackCard.hasKeyword(CardKeyword.POISONOUS) || attackCard.getPower() == defendCard.getPower()) {
+                if (isDefenderDefeated) {
                     CardService.defeatCard(defendCard, game);
                 }
             }
