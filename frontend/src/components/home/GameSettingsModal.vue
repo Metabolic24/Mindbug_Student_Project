@@ -74,7 +74,7 @@ const buttonLabel = computed(() => {
       <div class="modal-body">
         <div id="cards-sets-container">
           <div :class="getSetClasses(set)" v-for="(set, index) in sets" :key="set" @click="updateSelection(set)">
-            <img v-if="index < 2" :src="getSetImage(set)" :alt="t('card_sets.' + set)"/>
+            <img v-if="index < 2" :src="getSetImage(set)" :alt="t('card_sets.' + set)" draggable="false"/>
             <h2 v-if="index >= 2">{{ set }}</h2>
           </div>
         </div>
