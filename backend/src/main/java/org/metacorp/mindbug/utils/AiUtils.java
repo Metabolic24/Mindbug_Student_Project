@@ -79,18 +79,6 @@ public class AiUtils {
     }
 
     /**
-     * Resolve an attack in a manual/automatic game
-     *
-     * @param game the current game
-     * @throws GameStateException if an error occurs during the game execution
-     */
-    private static void resolveAttack(Game game, AiPlayer aiPlayer) throws GameStateException, WebSocketException {
-        List<CardInstance> availableBlockers = ((BlockChoice) game.getChoice()).getBlockersMap().get(aiPlayer);
-        CardInstance chosenBlocker = aiPlayer.getResolver().chooseBlocker(new ArrayList<>(availableBlockers), game);
-        ChoiceService.resolveChoice(chosenBlocker == null ? null : chosenBlocker.getUuid(), game);
-    }
-
-    /**
      * Resolve the current choice
      *
      * @param game the current game
@@ -127,5 +115,24 @@ public class AiUtils {
                 }
             }
         }
+    }
+
+    /**
+     * Resolve an attack in a manual/automatic game
+     *
+     * @param game the current game
+     * @throws GameStateException if an error occurs during the game execution
+     */
+    private static void resolveAttack(Game game, AiPlayer aiPlayer) throws GameStateException, WebSocketException {
+        // Update choice status as we don't want to process it twice
+        BlockChoice blockChoice = (BlockChoice) game.getChoice();
+        blockChoice.setEventSent(true);
+
+        // Choose a blocker from the available ones
+        List<CardInstance> availableBlockers = blockChoice.getBlockersMap().get(aiPlayer);
+        CardInstance chosenBlocker = aiPlayer.getResolver().chooseBlocker(new ArrayList<>(availableBlockers), game);
+
+        // Resolve block choice
+        ChoiceService.resolveChoice(chosenBlocker == null ? null : chosenBlocker.getUuid(), game);
     }
 }
