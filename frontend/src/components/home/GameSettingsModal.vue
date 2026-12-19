@@ -55,6 +55,14 @@ function onButtonClicked() {
   } as GameSettingsInterface)
 }
 
+const buttonLabel = computed(() => {
+  if (offline.value === true) {
+    return t("modal.game_settings.button_offline")
+  } else {
+    return t("modal.game_settings.button")
+  }
+})
+
 </script>
 
 <template>
@@ -73,7 +81,7 @@ function onButtonClicked() {
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-primary" @click="onButtonClicked()" :disabled="isButtonDisabled">
-          {{ t("modal.game_settings.button") }}
+          {{ buttonLabel }}
         </button>
         <div id="offline_div">
           <input type="checkbox" v-model="offline" id="offline_checkbox" />
