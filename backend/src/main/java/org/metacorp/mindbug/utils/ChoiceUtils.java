@@ -78,7 +78,7 @@ public final class ChoiceUtils {
                 AttackService.resolveAttack(choice.getAttackingCard(), null, game);
             } else {
                 game.setChoice(new BlockChoice(choice.getAttackingCard(), choice.getRemainingPlayers(), choice.getBlockersMap()));
-                WebSocketService.sendGameEvent(WsGameEventType.WAITING_ATTACK_RESOLUTION, game);
+                WebSocketService.sendGameEvent(WsGameEventType.CHOICE, game);
             }
         }
     }
@@ -179,7 +179,7 @@ public final class ChoiceUtils {
                 AttackService.resolveAttack(attackingCard, null, game);
             } else {
                 game.setChoice(new BlockChoice(attackingCard, AttackService.getAvailableBlockers(attackingCard.getOwner(), choice.getBlockersMap(), game), choice.getBlockersMap()));
-                WebSocketService.sendGameEvent(WsGameEventType.WAITING_ATTACK_RESOLUTION, game);
+                WebSocketService.sendGameEvent(WsGameEventType.CHOICE, game);
             }
         }
     }

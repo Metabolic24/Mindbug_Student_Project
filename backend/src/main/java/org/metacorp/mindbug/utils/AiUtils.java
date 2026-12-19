@@ -32,7 +32,6 @@ public class AiUtils {
             switch (gameEvent.getType()) {
                 case NEW_TURN, STATE -> resolveTurn(game, aiPlayer);
                 case CARD_PICKED -> resolveMindbug(game, aiPlayer);
-                case WAITING_ATTACK_RESOLUTION -> resolveAttack(game, aiPlayer);
                 case CHOICE -> resolveChoice(game, aiPlayer);
                 default -> {
                     // Nothing to do
@@ -126,7 +125,6 @@ public class AiUtils {
     private static void resolveAttack(Game game, AiPlayer aiPlayer) throws GameStateException, WebSocketException {
         // Update choice status as we don't want to process it twice
         BlockChoice blockChoice = (BlockChoice) game.getChoice();
-        blockChoice.setEventSent(true);
 
         // Choose a blocker from the available ones
         List<CardInstance> availableBlockers = blockChoice.getBlockersMap().get(aiPlayer);

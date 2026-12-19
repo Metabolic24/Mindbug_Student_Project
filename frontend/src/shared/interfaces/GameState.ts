@@ -8,7 +8,6 @@ type WsMessageType =
     | "CARD_PICKED"
     | "CARD_PLAYED"
     | "ATTACK_DECLARED"
-    | "WAITING_ATTACK_RESOLUTION"
     | "CARD_DESTROYED"
     | "EFFECT_RESOLVED"
     | "CHOICE"
