@@ -70,6 +70,7 @@
     "game_settings": {
       "title": "Choose one or more sets you want to play",
       "button": "Search",
+      "button_offline": "Play",
       "play_offline": "Play offline",
       "level": {
         "default": "AI Level",

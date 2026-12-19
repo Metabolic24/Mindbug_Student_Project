@@ -70,6 +70,7 @@
     "game_settings": {
       "title": "Choisissez un ou plusieurs sets",
       "button": "Chercher un adversaire",
+      "button_offline": "Jouer",
       "play_offline": "Mode Solo",
       "level": {
         "default": "Niveau du bot",
