@@ -26,7 +26,8 @@ public class LogUtils {
     }
 
     public static String getLoggableCards(Collection<CardInstance> cards) {
-        return cards.stream().map(LogUtils::getLoggableCard).collect(Collectors.joining(" ;\n- ", "\n- ", "\n"));
+        return (cards == null) ? "" :
+                cards.stream().map(LogUtils::getLoggableCard).collect(Collectors.joining(" ;\n- ", "\n- ", "\n"));
     }
 
     /**
