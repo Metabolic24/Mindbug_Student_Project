@@ -138,7 +138,16 @@ public class HistoryService {
      */
     public static void logEffect(Game game, EffectType type, CardInstance source, Collection<CardInstance> targets) {
         log(game, HistoryKey.EFFECT, source, targets, Map.of("type", type.name()));
-        game.getLogger().info("Resolving {} effect of {}", type.name(), getLoggableCard(source));
+
+        String logTemplate = "Resolving {} effect of {}";
+        String loggableTargets = "";
+
+        if (targets != null) {
+            logTemplate += " ; targets are {}";
+            loggableTargets = getLoggableCards(targets);
+        }
+
+        game.getLogger().info(logTemplate, type.name(), getLoggableCard(source), loggableTargets);
     }
 
     /**

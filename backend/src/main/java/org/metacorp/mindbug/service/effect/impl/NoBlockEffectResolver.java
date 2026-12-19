@@ -85,13 +85,13 @@ public class NoBlockEffectResolver extends EffectResolver<NoBlockEffect> impleme
     }
 
     private void setAbleToBlock(Game game, Collection<CardInstance> cards) {
+        HistoryService.logEffect(game, effect.getType(), effectSource, cards);
+
         for (CardInstance card : cards) {
             card.setAbleToBlock(false);
             if (timing == EffectTiming.ATTACK) {
                 card.getModifiers().add(new BlockModifier());
             }
         }
-
-        HistoryService.logEffect(game, effect.getType(), effectSource, cards);
     }
 }
