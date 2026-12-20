@@ -17,6 +17,7 @@ import {Store, useStore} from "vuex";
 import {useRouter} from "vue-router";
 import {useI18n} from "vue-i18n";
 import EndGameModal from "@/components/game/end-game/EndGameModal.vue";
+import SettingsModal from "@/components/game/modals/SettingsModal.vue";
 
 const {t} = useI18n();
 
@@ -304,42 +305,43 @@ function closeCardPreview(): void {
 
 <template>
   <div v-if="gameState">
-    <div v-if="displaySettingsMenu" class="settings-menu-backdrop" @click="continueGame()">
-      <div class="settings-menu" @click.stop>
-        <h2>{{ t('modal.game.settings.title') }}</h2>
-        <button @click="continueGame()">{{ t('modal.game.settings.continue') }}</button>
-        <button class="leave" @click="leaveGame()">{{ t('modal.game.settings.leave') }}</button>
-      </div>
-    </div>
-
-    <duel-panel v-if="props.mode === 'duel'"
-               :game-state="gameState"
-               :selected-card="selectedCard"
-               :picked-card="pickedCard"
-               :attacking-card="attackingCard"
-               :settings-tooltip="t('game.settings_tooltip')"
-               :on-card-selected="onCardSelected"
-               :on-action-button-click="onActionButtonClick"
-               :on-settings-button-click="onSettingsButtonClick"
-               :on-card-preview="onCardPreview"
-    />
-
     <team-panel v-if="props.mode === 'team'"
-               :game-state="gameState"
-               :selected-card="selectedCard"
-               :picked-card="pickedCard"
-               :attacking-card="attackingCard"
-               :settings-tooltip="t('game.settings_tooltip')"
-               :on-card-selected="onCardSelected"
-               :on-action-button-click="onActionButtonClick"
-               :on-settings-button-click="onSettingsButtonClick"
-               :on-card-preview="onCardPreview"
-    />
+                :game-state="gameState"
+                :selected-card="selectedCard"
+                :picked-card="pickedCard"
+                :attacking-card="attackingCard"
+                :settings-tooltip="t('game.settings_tooltip')"
+                :on-card-selected="onCardSelected"
+                :on-action-button-click="onActionButtonClick"
+                :on-settings-button-click="onSettingsButtonClick"
+                :on-card-preview="onCardPreview"/>
+    <duel-panel v-else
+                :game-state="gameState"
+                :selected-card="selectedCard"
+                :picked-card="pickedCard"
+                :attacking-card="attackingCard"
+                :settings-tooltip="t('game.settings_tooltip')"
+                :on-card-selected="onCardSelected"
+                :on-action-button-click="onActionButtonClick"
+                :on-settings-button-click="onSettingsButtonClick"
+                :on-card-preview="onCardPreview"/>
 
-    <div v-if="isGameFinished" class="endgame-backdrop">
-      <end-game-modal :winners="gameState.winners as string[]" :game="gameState"
-                      :isRevengeButtonDisplayed="isWsConnected"/>
-    </div>
+    <settings-modal v-if="displaySettingsMenu"
+                    @continueGame="continueGame"
+                    @leave-game="leaveGame"/>
+
+    <end-game-modal v-if="isGameFinished"
+                    :game="gameState"
+                    :winners="gameState.winners as string[]"
+                    :isRevengeButtonDisplayed="isWsConnected"/>
+
+    <choice-modal v-if="isChoiceModalVisible"
+                  :choice="choiceModalData"
+                  @button-clicked="onChoiceModalButtonClick($event)"/>
+
+    <card-preview-modal v-if="previewCard"
+                        :card="previewCard"
+                        @close="closeCardPreview"/>
   </div>
 
   <div v-else-if="error" class="error-page">
@@ -362,67 +364,9 @@ function closeCardPreview(): void {
       </button>
     </div>
   </div>
-  <choice-modal v-if="isChoiceModalVisible" :choice="choiceModalData"
-                @button-clicked="onChoiceModalButtonClick($event)"/>
-  <card-preview-modal v-if="previewCard" :card="previewCard" @close="closeCardPreview"/>
 </template>
 
 <style scoped>
-.settings-menu-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.6);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 100;
-}
-
-.settings-menu {
-  background: rgba(15, 23, 42, 0.95);
-  padding: 2rem 3rem;
-  border-radius: 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  align-items: center;
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
-
-  h2 {
-    margin-bottom: 0.5rem;
-  }
-
-  button {
-    min-width: 160px;
-    padding: 0.5rem 1.5rem;
-    margin-top: 0.25rem;
-    border-radius: 999px;
-    border: none;
-    cursor: pointer;
-    font-weight: 600;
-    background-color: #1e6f93;
-    color: white;
-    transition: background 0.2s, transform 0.1s;
-  }
-
-  button.leave {
-    background-color: #b91c1c;
-  }
-
-  button:hover {
-    background-color: #2980b9;
-    transform: translateY(-1px);
-  }
-
-  button.leave:hover {
-    background-color: #dc2626;
-  }
-
-  button:active {
-    transform: translateY(0);
-  }
-}
-
 /* Error's page and of full screan loading */
 .error-page, .loading-page {
   height: 100vh;
