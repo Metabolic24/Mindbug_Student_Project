@@ -55,7 +55,7 @@ public class GameWebSocketClient implements Closeable {
 
     @Override
     public void close() throws IOException {
-        if (this.userSession != null) {
+        if (isConnected()) {
             this.userSession.close();
         }
     }

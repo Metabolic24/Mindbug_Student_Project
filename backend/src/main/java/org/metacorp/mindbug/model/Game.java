@@ -124,6 +124,10 @@ public class Game {
         }
     }
 
+    public boolean isOffline() {
+        return players.stream().anyMatch(Player::isAI);
+    }
+
     @Override
     public String toString() {
         return "Game{"
