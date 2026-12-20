@@ -18,7 +18,7 @@ const props = defineProps<Props>()
 const cards: Ref<LightCardInterface[]> = ref([])
 
 // The card that should be displayed in the preview modal
-const previewCard: Ref<LightCardInterface> = ref(undefined);
+const previewCard: Ref<LightCardInterface | undefined> = ref(undefined);
 
 onMounted(async () => {
   // Get the list of card IDs from the server
@@ -87,15 +87,5 @@ nav {
 
   border-radius: 12px;
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-}
-
-.card-image {
-  position: relative;
-  width: 250px;
-  height: 350px;
-  margin: 15px;
-
-  border-radius: 12px;
-  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
 }
 </style>

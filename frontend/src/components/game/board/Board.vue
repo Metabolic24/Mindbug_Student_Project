@@ -10,9 +10,9 @@ import BoardMiddleArea from "@/components/game/board/BoardMiddleArea.vue";
 interface Props {
   gameState: GameStateInterface
 
-  selectedCard: SelectedCardInterface
-  pickedCard: CardInterface
-  attackingCard: CardInterface
+  selectedCard?: SelectedCardInterface
+  pickedCard?: CardInterface
+  attackingCard?: CardInterface
 }
 
 const props = defineProps<Props>()
@@ -25,8 +25,8 @@ function onCardSelected(card: CardInterface): void {
 
   if ((isCurrentPlayerTurn && !props.attackingCard && card.ableToAttack) || // Attack case
       (!isCurrentPlayerTurn && props.attackingCard && card.ableToBlock && // Block case
-          (props.attackingCard.keywords.includes("SNEAKY") && card.keywords.includes("SNEAKY") ||
-              !props.attackingCard.keywords.includes("SNEAKY")))) {
+          (props.attackingCard.keywords?.includes("SNEAKY") && card.keywords?.includes("SNEAKY") ||
+              !props.attackingCard.keywords?.includes("SNEAKY")))) {
     emit('card-selected', card)
   }
 }
@@ -41,16 +41,16 @@ function onCardPreview(card: CardInterface): void {
   emit('card-preview', card)
 }
 
-const discardModalData: Ref<CardInterface[]> = ref([]);
+const discardModalData: Ref<DiscardModalDataInterface | undefined> = ref(undefined);
 const isDiscardModalVisible: Ref<boolean> = ref(false);
-const isOpponentDiscard: Ref<boolean> = ref(false);
 
-function displayDiscardModal(opponent: boolean) {
+function displayDiscardModal(cards: CardInterface[], self: boolean, playerName: string) {
+  discardModalData.value = {
+    cards,
+    self,
+    playerName,
+  };
   isDiscardModalVisible.value = true;
-  isOpponentDiscard.value = opponent;
-  discardModalData.value = opponent ?
-      props.gameState?.opponents[0].discard :
-      props.gameState?.player.discard;
 }
 
 // Triggered when the player wants to close the modal
@@ -62,56 +62,56 @@ function closeModal() {
 <template>
   <div class="row board">
     <div class="col-2 discards">
-      <discard-pile :cards="gameState?.opponents[0].discard" @clicked="displayDiscardModal(true)"></discard-pile>
-      <discard-pile :cards="gameState?.player.discard" title-position="bottom"
-                    @clicked="displayDiscardModal(false)"></discard-pile>
+      <discard-pile position="bottom" :cards="gameState.opponents[0].discard"
+                    @clicked="displayDiscardModal(gameState.opponents[0].discard, false ,gameState.opponents[0].name)"/>
+      <discard-pile :cards="gameState.player.discard" position="top"
+                    @clicked="displayDiscardModal(gameState.player.discard, true ,gameState.player.name)"/>
     </div>
     <div class="col-8">
       <div class="cards">
         <card
-          v-for="card in gameState?.opponents[0].board"
-          :key="card.uuid"
-          :card="card"
-          context="opponent-board"
-          :selected="card.uuid === selectedCard?.uuid"
-          :attacking="card.uuid === attackingCard?.uuid"
-          :clickable="true"
-          @click="onOpponentCardSelected"
-          @preview="onCardPreview"
+            v-for="card in gameState?.opponents[0].board"
+            :key="card.uuid"
+            :card="card"
+            context="opponent-board"
+            :selected="card.uuid === selectedCard?.uuid"
+            :attacking="card.uuid === attackingCard?.uuid"
+            :clickable="true"
+            @click="onOpponentCardSelected"
+            @preview="onCardPreview"
         />
       </div>
       <board-middle-area
-        :game-state="gameState"
-        :picked-card="pickedCard"
-        :attacking-card="attackingCard"
-        @card-preview="onCardPreview"
-      ></board-middle-area>
+          :game-state="gameState"
+          :picked-card="pickedCard"
+          :attacking-card="attackingCard"
+          @card-preview="onCardPreview"
+      />
       <div class="cards">
         <card
-          v-for="card in gameState?.player.board"
-          :key="card.uuid"
-          :card="card"
-          context="player-board"
-          :selected="card.uuid === selectedCard?.uuid"
-          :attacking="card.uuid === attackingCard?.uuid"
-          :clickable="true"
-          @click="onCardSelected"
-          @preview="onCardPreview"
+            v-for="card in gameState?.player.board"
+            :key="card.uuid"
+            :card="card"
+            context="player-board"
+            :selected="card.uuid === selectedCard?.uuid"
+            :attacking="card.uuid === attackingCard?.uuid"
+            :clickable="true"
+            @click="onCardSelected"
+            @preview="onCardPreview"
         />
       </div>
     </div>
     <div class="col-2 board-buttons-col">
       <board-buttons :game-state="gameState" :picked-card="pickedCard" :attacking-card="attackingCard"
-                     :selected-card="selectedCard" @button-clicked="emit('button-clicked', $event)"></board-buttons>
+                     :selected-card="selectedCard" @button-clicked="emit('button-clicked', $event)"/>
     </div>
   </div>
   <discard-modal
-    v-if="isDiscardModalVisible"
-    :cards="discardModalData"
-    :opponent="isOpponentDiscard"
-    @closeModal="closeModal()"
-    @card-preview="emit('card-preview', $event)"
-  ></discard-modal>
+      v-if="isDiscardModalVisible"
+      :data="discardModalData as DiscardModalDataInterface"
+      @closeModal="closeModal()"
+      @card-preview="emit('card-preview', $event)"
+  />
 </template>
 
 <style scoped>
@@ -169,5 +169,4 @@ function closeModal() {
   justify-content: space-between;
   align-items: center;
 }
-
 </style>

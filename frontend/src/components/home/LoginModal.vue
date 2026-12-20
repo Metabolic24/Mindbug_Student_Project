@@ -7,11 +7,11 @@ const { t } = useI18n();
 // Declare events emitted by this component
 const emit = defineEmits(['button-clicked'])
 
-const playerName: Ref<string> = ref(undefined)
+const playerName: Ref<string | undefined> = ref(undefined)
 
 // Disable login button if nickname is too short
 const isButtonDisabled = computed(() => {
-  return !(playerName.value?.length >= 3)
+  return !playerName.value || playerName.value.length < 3
 })
 </script>
 

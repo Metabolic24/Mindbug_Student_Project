@@ -7,7 +7,7 @@ interface ChoiceInterface {
 
 type ChoiceType = "SIMULTANEOUS" | "FRENZY" | "BOOLEAN" | "TARGET" | "HUNTER" | "MINDBUG" | "BLOCK";
 
-interface SimultaneousEffectsChoiceInterface extends ChoiceInterface {
+interface SimultaneousEffectsChoiceInterface {
     type: "SIMULTANEOUS"
     sourceCard: undefined
     availableEffects: CardInterface[]

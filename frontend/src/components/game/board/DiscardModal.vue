@@ -1,16 +1,15 @@
 <script setup lang="ts">
 import Card from "@/components/game/Card.vue";
-import {ref, computed} from "vue";
-import {Carousel, Slide, Pagination, Navigation} from "vue3-carousel"
+import {computed, ref} from "vue";
+import {Carousel, Navigation, Pagination, Slide} from "vue3-carousel"
 import "vue3-carousel/carousel.css"
 import {useI18n} from "vue-i18n";
 
-const { t } = useI18n();
+const {t} = useI18n();
 
 // Declare the interface for the data given by the parent component
 interface Props {
-  cards: CardInterface[];
-  opponent: boolean;
+  data: DiscardModalDataInterface;
 }
 
 const props = defineProps<Props>()
@@ -24,25 +23,27 @@ const viewMode = ref<'grid' | 'carousel'>('carousel')
 const carouselConfig = {
   height: 400,
   itemsToShow: 3,
-  wrapAround: props.cards.length >= 3,
+  wrapAround: props.data.cards.length >= 3,
   snapAlign: "center",
   transition: 350,
 } as const
 
 // Computed value for the modal title
 const title = computed(() => {
-  const suffix = props.opponent ? 'opponent_title' : 'self_title'
-  return 'modal.game.discard.' + suffix
+  if (props.data.self) {
+    return t("modal.game.discard.title.self")
+  } else {
+    return t("modal.game.discard.title.other", {name: props.data.playerName || t("modal.game.discard.title.user_fallback")})
+  }
 })
 </script>
 
 <template>
   <div class="modal-mask" @click="emit('close-modal')">
     <div class="modal-container">
-
       <!-- HEADER -->
       <div class="modal-header" @click.stop>
-        <h5 class="modal-title">{{ t(title) }}</h5>
+        <h5 class="modal-title">{{ title }}</h5>
         <button class="close-btn" type="button" @click="emit('close-modal')" :title="t('modal.game.leave_tooltip')">
           &times;
         </button>
@@ -52,32 +53,36 @@ const title = computed(() => {
       <div class="modal-body" @click.stop>
         <!-- Switch GRID/CAROUSEL -->
         <div class="view-toggle">
-          <button :class="{ active: viewMode === 'carousel'}" @click="viewMode = 'carousel'">{{ t('modal.game.discard.carousel') }}</button>
-          <button :class="{ active: viewMode === 'grid' }" @click="viewMode = 'grid'">{{ t('modal.game.discard.grid') }}</button>
+          <button :class="{ active: viewMode === 'carousel'}" @click="viewMode = 'carousel'">
+            {{ t('modal.game.discard.carousel') }}
+          </button>
+          <button :class="{ active: viewMode === 'grid' }" @click="viewMode = 'grid'">
+            {{ t('modal.game.discard.grid') }}
+          </button>
         </div>
 
         <!-- GRID -->
         <div v-if="viewMode === 'grid'" class="cards-container">
           <card
-            v-for="card in props.cards"
-            :key="card.uuid"
-            :card="card"
-            context="discard-modal"
-            :clickable="false"
-            @preview="emit('card-preview', $event)"
+              v-for="card in data.cards"
+              :key="card.uuid"
+              :card="card"
+              context="discard-modal"
+              :clickable="false"
+              @preview="emit('card-preview', $event)"
           />
         </div>
 
         <!-- CAROUSEL -->
         <div v-else class="carousel-wrapper">
           <carousel v-bind="carouselConfig">
-            <slide v-for="card in props.cards" :key="card.uuid">
+            <slide v-for="card in data.cards" :key="card.uuid">
               <div class="carousel-card">
                 <card
-                  :card="card"
-                  context="discard-modal"
-                  :clickable="false"
-                  @preview="emit('card-preview', $event)"
+                    :card="card"
+                    context="discard-modal"
+                    :clickable="false"
+                    @preview="emit('card-preview', $event)"
                 />
               </div>
             </slide>

@@ -8,9 +8,9 @@ const {t} = useI18n();
 interface Props {
   gameState: GameStateInterface
 
-  selectedCard: SelectedCardInterface
-  pickedCard: CardInterface
-  attackingCard: CardInterface
+  selectedCard?: SelectedCardInterface
+  pickedCard?: CardInterface
+  attackingCard?: CardInterface
 }
 
 const props = defineProps<Props>()
@@ -21,12 +21,12 @@ const emit = defineEmits(['button-clicked'])
 const mainButtonData: ComputedRef<ButtonData> = computed(() => {
   const result: ButtonData = {
     label: "",
-    visible: !props.gameState?.winners, // should not be visible if game is already finished
+    visible: !props.gameState.winners, // should not be visible if game is already finished
     disabled: false,
-    event: undefined
+    event: "UNKNOWN"
   }
 
-  if (props.gameState?.choice) {
+  if (props.gameState.choice) {
     if (props.gameState.choice.type === "BOOLEAN" || props.gameState.choice.type === "FRENZY") { // Boolean/Frenzy case
       result.label = 'misc.yes'
       result.visible = props.gameState.choice.playerToChoose === props.gameState.player.uuid
@@ -42,17 +42,17 @@ const mainButtonData: ComputedRef<ButtonData> = computed(() => {
       result.event = "MINDBUG"
     } else if (props.gameState.choice.type === "BLOCK") { // Block case
       result.label = 'game.buttons.block'
-      result.disabled = !(props.selectedCard && props.gameState.choice.sourceCard.ownerId !== props.gameState?.player.uuid)
+      result.disabled = !(props.selectedCard && props.gameState.choice.sourceCard.ownerId !== props.gameState.player.uuid)
       result.visible = props.gameState.choice.playerToChoose === props.gameState.player.uuid
       result.event = "BLOCK"
     } else{
       result.visible = false
     }
-  } else if (props.gameState?.currentPlayerID === props.gameState?.player.uuid) {
+  } else if (props.gameState.currentPlayerID === props.gameState.player.uuid) {
     if (props.selectedCard) {
       if (props.selectedCard?.location === "Hand") {
         result.label = 'game.buttons.play'
-        result.disabled = props.gameState?.forcedAttack
+        result.disabled = (props.gameState.forcedAttack == true)
         result.event = "PLAY"
       } else {
         result.label = 'game.buttons.attack'
@@ -76,10 +76,10 @@ const secondButtonData: ComputedRef<ButtonData> = computed(() => {
     label: "",
     visible: !props.gameState.winners, // should not be visible if game is already finished
     disabled: false,
-    event: undefined
+    event: "UNKNOWN"
   }
 
-  if (props.gameState?.choice) {
+  if (props.gameState.choice) {
     if (props.gameState.choice.type === "BOOLEAN" || props.gameState.choice.type === "FRENZY") { // Boolean/Frenzy case
       result.label = 'misc.no'
       result.visible = props.gameState.choice.playerToChoose === props.gameState.player.uuid
@@ -99,10 +99,10 @@ const secondButtonData: ComputedRef<ButtonData> = computed(() => {
     } else{
       result.visible = false
     }
-  } else if (props.gameState?.currentPlayerID === props.gameState?.player.uuid) {
+  } else if (props.gameState.currentPlayerID === props.gameState.player.uuid) {
     if (props.selectedCard?.location === "Board" && props.selectedCard?.hasAction) {
       result.label = "game.buttons.action"
-      result.disabled = props.gameState.forcedAttack
+      result.disabled = (props.gameState.forcedAttack === true)
       result.event = "ACTION"
     } else {
       result.visible = false

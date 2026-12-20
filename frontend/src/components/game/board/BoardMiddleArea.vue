@@ -9,8 +9,8 @@ const { t } = useI18n();
 interface Props {
   gameState: GameStateInterface
 
-  pickedCard: CardInterface
-  attackingCard: CardInterface
+  pickedCard?: CardInterface
+  attackingCard?: CardInterface
 }
 const props = defineProps<Props>()
 const emit = defineEmits(['card-preview'])
@@ -23,7 +23,7 @@ const message = computed(() => {
     } else {
       return 'game.middle_area.lose'
     }
-  } else if (props.gameState?.choice) {
+  } else if (props.gameState.choice) {
     if (props.gameState.choice.playerToChoose === props.gameState.player.uuid) {
       if (props.gameState.choice.type === "FRENZY" || props.gameState.choice.type === "HUNTER") {
         return 'game.middle_area.choice.' + props.gameState.choice.type
@@ -37,7 +37,7 @@ const message = computed(() => {
     } else {
       return 'game.middle_area.choice.waiting'
     }
-  } else if (props.gameState?.currentPlayerID === props.gameState?.player.uuid) {
+  } else if (props.gameState.currentPlayerID === props.gameState.player.uuid) {
     if (props.pickedCard || props.attackingCard) {
       return 'game.middle_area.waiting'
     } else {
@@ -48,20 +48,20 @@ const message = computed(() => {
   }
 })
 
-const isPlayerTurn = computed(() => props.gameState?.currentPlayerID === props.gameState?.player.uuid)
+const isPlayerTurn = computed(() => props.gameState.currentPlayerID === props.gameState.player.uuid)
 
 // Computed value that controls image visibility
 const isImageVisible = computed(() => {
-  return !props.gameState?.winners &&
+  return !props.gameState.winners &&
       (props.pickedCard !== undefined ||
-      props.gameState?.choice?.type === "BOOLEAN" ||
-      props.gameState?.choice?.type === "FRENZY" ||
-      props.gameState?.choice?.type === "HUNTER")
+      props.gameState.choice?.type === "BOOLEAN" ||
+      props.gameState.choice?.type === "FRENZY" ||
+      props.gameState.choice?.type === "HUNTER")
 })
 
 // Computed value for the image source URL
 const imgSrc = computed(() => {
-  if (props.gameState?.choice) {
+  if (props.gameState.choice) {
     return props.gameState.choice.targetCard ? props.gameState.choice.targetCard : props.gameState.choice.sourceCard
   } else if (props.pickedCard) {
     return props.pickedCard
@@ -91,7 +91,7 @@ const imgSrc = computed(() => {
     <div class="turn-segment--card-slot" aria-hidden="true">
      <card
        v-if="isImageVisible"
-       :card="imgSrc"
+       :card="imgSrc as CardInterface"
        context="board"
        :selected="false"
        :attacking="false"

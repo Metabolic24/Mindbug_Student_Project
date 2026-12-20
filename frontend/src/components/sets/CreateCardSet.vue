@@ -5,7 +5,7 @@ import {useI18n} from "vue-i18n";
 import CardPreviewModal from "@/components/game/CardPreviewModal.vue";
 import Card from "@/components/game/Card.vue";
 
-const { t } = useI18n();
+const {t} = useI18n();
 
 // Array that will contain all the IDs of the available cards from any default card set
 let availableCards: LightCardInterface[]
@@ -20,7 +20,7 @@ let rightSideCards: Ref<LightCardInterface[]> = ref([])
 let cardSetName: Ref<string> = ref("")
 
 // The card that should be displayed in the preview modal
-const previewCard: Ref<LightCardInterface> = ref(undefined);
+const previewCard: Ref<LightCardInterface | undefined> = ref(undefined);
 
 onMounted(async () => {
   // Get the list of card DTOs from the server
@@ -37,28 +37,32 @@ function onCardClick(event: MouseEvent, card: LightCardInterface, cardsList: Lig
   if (card.evolutionId) {
     const evolutionCard = availableCards.find(c => c?.id === card.evolutionId)
     const cardIndex = cardsList.findIndex(c => c?.id === card.id)
-    cardsList[cardIndex] = evolutionCard
+    cardsList[cardIndex] = evolutionCard as LightCardInterface
   } else if (card.parentId) {
     const initialCard = availableCards.find(c => c?.id === card.parentId)
     const cardIndex = cardsList.findIndex(c => c?.id === card.id)
-    cardsList[cardIndex] = initialCard
+    cardsList[cardIndex] = initialCard as LightCardInterface
   }
 }
 
 function cardDragged(event: DragEvent, card: LightCardInterface) {
-  event.dataTransfer.dropEffect = 'move'
-  event.dataTransfer.effectAllowed = 'move'
-  event.dataTransfer.setData('cardId', String(card.id))
+  if (event.dataTransfer !== null) {
+    event.dataTransfer.dropEffect = 'move'
+    event.dataTransfer.effectAllowed = 'move'
+    event.dataTransfer.setData('cardId', String(card.id))
+  }
 }
 
 function cardDrop(event: DragEvent, sourceCards: LightCardInterface[], targetCards: LightCardInterface[]) {
-  const cardId = event.dataTransfer.getData(('cardId'))
-  const cardIndex = sourceCards.findIndex(card => card?.id === +cardId)
+  if (event.dataTransfer !== null) {
+    const cardId = event.dataTransfer.getData(('cardId'))
+    const cardIndex = sourceCards.findIndex(card => card?.id === +cardId)
 
-  if (cardIndex > -1) {
-    targetCards.push(sourceCards[cardIndex])
-    targetCards.sort((a, b) => a.id - b.id)
-    sourceCards.splice(cardIndex, 1)
+    if (cardIndex > -1) {
+      targetCards.push(sourceCards[cardIndex])
+      targetCards.sort((a, b) => a.id - b.id)
+      sourceCards.splice(cardIndex, 1)
+    }
   }
 }
 
@@ -157,7 +161,7 @@ nav {
 .cards-container {
   width: 50%;
   height: 99%;
-  overflow-y: auto ;
+  overflow-y: auto;
 
   display: flex;
   flex-wrap: wrap;
