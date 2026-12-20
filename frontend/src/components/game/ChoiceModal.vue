@@ -3,12 +3,13 @@ import {computed, ref, Ref} from "vue";
 import {useI18n} from "vue-i18n";
 import Card from "@/components/game/Card.vue";
 
-const { t } = useI18n();
+const {t} = useI18n();
 
 // Declare the interface for the data given by the parent component
 interface Props {
-  choice: ChoiceModalData
+  choice: ChoiceModalData | undefined
 }
+
 const props = defineProps<Props>()
 
 // Declare events emitted by this component
@@ -43,7 +44,7 @@ function onButtonClick() {
 function onCardSelected(card: CardInterface): void {
   if (selectedCards.value.includes(card)) {
     selectedCards.value.splice(selectedCards.value.indexOf(card), 1)
-  } else if (selectedCards.value.length < props.choice.count) {
+  } else if (selectedCards.value.length < (props.choice?.count as number)) {
     selectedCards.value.push(card);
   }
 }
@@ -64,7 +65,7 @@ function onCardPreview(card: CardInterface): void {
         </button>
       </div>
       <div>
-        <div id="cards-container">
+        <div class="cards-container">
           <card
               v-for="card in choice?.cards"
               :key="card.uuid"
@@ -96,11 +97,11 @@ function onCardPreview(card: CardInterface): void {
   gap: 15px;
 }
 
-#choice-modal-title {
+.choice-modal-title {
   text-align: center;
 }
 
-#cards-container {
+.cards-container {
   width: 100%;
   height: 100%;
   min-height: 13vw;
@@ -116,6 +117,6 @@ function onCardPreview(card: CardInterface): void {
   border-radius: 12px;
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
   max-height: 400px;
-  overflow-y: auto; 
+  overflow-y: auto;
 }
 </style>

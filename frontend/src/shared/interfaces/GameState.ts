@@ -19,7 +19,7 @@ type WsMessageType =
 interface GameStateInterface {
     uuid: string;
     player: PlayerInterface
-    ally: PlayerInterface
+    ally?: PlayerInterface
     opponents: PlayerInterface[]
     currentPlayerID: string
     winners?: string[]

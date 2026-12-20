@@ -43,24 +43,24 @@ const showRetry = ref(false);
 const displaySettingsMenu: Ref<boolean> = ref(false);
 
 // Reference for game state
-const gameState: Ref<GameStateInterface> = ref(undefined);
+const gameState: Ref<GameStateInterface | undefined> = ref(undefined);
 
 // Reference that holds the current player ID
-const currentPlayer: Ref<string> = ref(undefined);
+const currentPlayer: Ref<string | undefined> = ref(undefined);
 // Reference for the currently selected card
-const selectedCard: Ref<SelectedCardInterface> = ref(undefined);
+const selectedCard: Ref<SelectedCardInterface | undefined> = ref(undefined);
 // Reference for the currently picked card
-const pickedCard: Ref<CardInterface> = ref(undefined);
+const pickedCard: Ref<CardInterface | undefined> = ref(undefined);
 // Reference for the currently attacking card
-const attackingCard: Ref<CardInterface> = ref(undefined);
-const previewCard: Ref<CardInterface> = ref(undefined);
+const attackingCard: Ref<CardInterface | undefined> = ref(undefined);
+const previewCard: Ref<CardInterface | undefined> = ref(undefined);
 
 // Stores the WebSocket connection so it can be easily closed if necessary
 let wsConnection: WebSocket;
 
 
 // Computed value for choice modal data
-const choiceModalData = computed((): ChoiceModalData => {
+const choiceModalData = computed((): ChoiceModalData | undefined => {
   const game = gameState.value
 
   if (game?.choice && game?.choice.playerToChoose === game?.player.uuid) {
@@ -85,7 +85,7 @@ const choiceModalData = computed((): ChoiceModalData => {
 
 // Computed value for choice modal visibility
 const isChoiceModalVisible = computed(() => {
-  const game: GameStateInterface = gameState.value;
+  const game: GameStateInterface | undefined = gameState.value;
   return game && !game.winners &&
       (game.choice?.type === "TARGET" || game.choice?.type === "SIMULTANEOUS") &&
       game.choice?.playerToChoose === game.player.uuid
@@ -96,7 +96,7 @@ const hasDefenseDecision = computed(() => {
 })
 
 const isPlayerActive = computed(() => {
-  const game: GameStateInterface = gameState.value;
+  const game: GameStateInterface | undefined = gameState.value;
   if (!game) return false;
   if (game.choice) return game.choice.playerToChoose === game.player.uuid;
 
@@ -162,6 +162,9 @@ onMounted(async () => {
             selectedCard.value = undefined;
           }
           break;
+        case "WAITING_ATTACK_RESOLUTION": // Received when waiting for attack resolution
+          attackingCard.value = message.state.choice?.sourceCard;
+          break;
         case "FINISHED": // Received when the game is finished
           wsConnection.close()
           break;
@@ -170,9 +173,6 @@ onMounted(async () => {
         case "LP_DOWN": // Received when a player has lost Life Points
         case "CARD_DESTROYED": // Received when a card is destroyed
         case "EFFECT_RESOLVED": // Received when an effect is successfully resolved
-        case "WAITING_ATTACK_RESOLUTION": // Received when waiting for attack resolution
-          attackingCard.value = message.state.choice?.sourceCard;
-          break;
       }
 
       gameState.value = message.state;
@@ -194,18 +194,18 @@ onUnmounted(() => {
     wsConnection.close(1000, "client left the game");
   }
 
-  const game: GameStateInterface = gameState.value;
-  if (!game?.winners) {
-    surrender(game?.uuid, game?.player.uuid)
+  const game: GameStateInterface | undefined = gameState.value;
+  if (game && !game.winners) {
+    surrender(game.uuid, game.player.uuid)
   }
 })
 
 // Triggered when a card is selected on the board or in the hand
 function onCardSelected(card: CardInterface, location: CardLocation): void {
-  const game: GameStateInterface = gameState.value;
+  const game: GameStateInterface | undefined = gameState.value;
 
   if (location === "Board" || // No check required as board is able to manage it by itself
-      (location === "Hand" && game?.currentPlayerID === game?.player.uuid && !pickedCard.value && !attackingCard.value && !game.choice)) { // Check that we are at the start of the player turn
+      (location === "Hand" && game && game.currentPlayerID === game.player.uuid && !pickedCard.value && !attackingCard.value && !game.choice)) { // Check that we are at the start of the player turn
     if (selectedCard.value?.uuid === card.uuid) {
       selectedCard.value = undefined;
     } else {
@@ -216,27 +216,27 @@ function onCardSelected(card: CardInterface, location: CardLocation): void {
 }
 
 function onActionButtonClick(buttonEvent: BoardButtonsEvent) {
-  const game: GameStateInterface = gameState.value;
+  const game: GameStateInterface = gameState.value as GameStateInterface;
 
   switch (buttonEvent) {
     case "PLAY":
-      return pickCard(game.uuid, selectedCard.value.uuid);
+      return pickCard(game.uuid, selectedCard.value?.uuid as string);
     case "MINDBUG":
       return resolveBoolean(game.uuid, true);
     case "NO_MINDBUG":
       return resolveBoolean(game.uuid, false);
     case "ATTACK":
-      return declareAttack(game.uuid, selectedCard.value.uuid);
+      return declareAttack(game.uuid, selectedCard.value?.uuid as string);
     case "BLOCK":
-      return resolveSingleTargetChoice(game.uuid, selectedCard.value.uuid);
+      return resolveSingleTargetChoice(game.uuid, selectedCard.value?.uuid);
     case "ACTION":
-      return resolveAction(game.uuid, selectedCard.value.uuid);
+      return resolveAction(game.uuid, selectedCard.value?.uuid as string);
     case "LOSE_LP":
       return resolveSingleTargetChoice(game.uuid, undefined);
     case "HUNT":
-      return resolveSingleTargetChoice(game.uuid, selectedCard.value.uuid)
+      return resolveSingleTargetChoice(game.uuid, selectedCard.value?.uuid)
     case "CONTINUE":
-      return resolveSingleTargetChoice(game.uuid, "")
+      return resolveSingleTargetChoice(game.uuid, undefined)
     case "YES":
       return resolveBoolean(game.uuid, true)
     case "NO":
@@ -248,11 +248,11 @@ function onActionButtonClick(buttonEvent: BoardButtonsEvent) {
 
 // Triggered when choice modal raises button-click event
 async function onChoiceModalButtonClick(cards: CardInterface[]) {
-  const game = gameState.value
+  const game = gameState.value as GameStateInterface;
 
-  if (game.choice.type === "SIMULTANEOUS") {
+  if (game.choice?.type === "SIMULTANEOUS") {
     await resolveSingleTargetChoice(game.uuid, cards[0].uuid)
-  } else if (game.choice.type === "TARGET") {
+  } else if (game.choice?.type === "TARGET") {
     await resolveMultipleTargetChoice(game.uuid, cards.map(card => card.uuid))
   }
 }
@@ -267,7 +267,7 @@ function continueGame() {
 
 async function leaveGame() {
   const game = gameState.value
-  if (!game?.winners) {
+  if (game && !game?.winners) {
     await surrender(game?.uuid, game?.player.uuid)
   }
 
@@ -297,10 +297,10 @@ function closeCardPreview(): void {
       </div>
       <div class="col-8">
         <hand
-          :cards="gameState?.opponents[0]?.hand"
-          :opponent=true
-          :selected-card="selectedCard"
-          @card-preview="onCardPreview"
+            :cards="gameState?.opponents[0]?.hand"
+            :opponent=true
+            :selected-card="selectedCard"
+            @card-preview="onCardPreview"
         ></hand>
       </div>
       <div class="col-2 top-buttons">
@@ -346,11 +346,11 @@ function closeCardPreview(): void {
       </div>
       <div class="col-8">
         <hand
-          :cards="gameState?.player?.hand"
-          :opponent=false
-          :selected-card="selectedCard"
-          @card-selected="onCardSelected($event, 'Hand')"
-          @card-preview="onCardPreview"
+            :cards="gameState?.player?.hand"
+            :opponent=false
+            :selected-card="selectedCard"
+            @card-selected="onCardSelected($event, 'Hand')"
+            @card-preview="onCardPreview"
         ></hand>
       </div>
       <div class="col-2"></div>

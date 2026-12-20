@@ -6,15 +6,15 @@ import GameSettingsModal from "@/components/home/GameSettingsModal.vue";
 import {startOfflineGame} from "@/shared/RestService";
 import {useI18n} from "vue-i18n";
 
-const { t } = useI18n();
+const {t} = useI18n();
 
 // Retrieve VueX store to get player data
 const store: Store<AppState> = useStore()
 // Retrieve VueRouter to change the current route when a game is found
 const router = useRouter()
 
-// Declare boolean to disable search button when search is already running
-const searchDisabled: Ref<boolean> = ref(false);
+// Should the game settings modal be visible or not
+const isModalVisible: Ref = ref(false);
 
 // Computed value for search button label
 const searchLabel = computed(() => {
@@ -22,35 +22,50 @@ const searchLabel = computed(() => {
   return "home.search_button." + suffix
 })
 
+// Declare boolean to disable search button when search is already running
+const searchDisabled: Ref = ref(false);
+
+// Declare a WebSocket connection that will be automatically closed at unmount
 let wsConnection: WebSocket;
-let isModalVisible: Ref<boolean> = ref(false);
+
+onUnmounted(() => {
+  if (wsConnection) {
+    wsConnection.close();
+  }
+})
 
 // Triggered when search button is clicked
-async function searchGame(settings: GameSettingsInterface) {
+function searchGame(settings: GameSettingsInterface) {
   isModalVisible.value = false;
   searchDisabled.value = true;
 
   if (settings.offline) {
-    const gameId = await startOfflineGame(store.state.playerData?.uuid, settings.sets[0], settings.level)
-    // Change route to 'Game' one as the server created an offline game
-    await router.push({name: t('router.game'), query: {gameId}});
-    searchDisabled.value = false;
+    startOfflineGame(store.state.playerData?.uuid, settings.sets[0], settings.level)
+        .then(gameId => {
+          // Change route to 'Game' one as the server created an offline game
+          router.push({name: t('router.game'), query: {gameId}});
+        })
+        .finally(() => {
+          // In any way, reset button value
+          searchDisabled.value = false;
+        })
   } else {
-    try {
-      // Connect to 'join' WebSocket so the server can detect that the player is looking for a game
-      wsConnection = new WebSocket("ws://localhost:8080/ws/join?playerId=" + store.state.playerData?.uuid + "&playerName=" + store.state.playerData?.name + "&sets=" + settings.sets.join(","));
-      wsConnection.onmessage = (event: MessageEvent<string>) => {
-        // Change route to 'Game' one as the server found a game
-        router.push({name: t('router.game'), query: {gameId: event.data}});
+    // Connect to 'join' WebSocket so the server can detect that the player is looking for a game
+    wsConnection = new WebSocket("ws://localhost:8080/ws/join?playerId=" + store.state.playerData?.uuid + "&playerName=" + store.state.playerData?.name + "&sets=" + settings.sets.join(","));
+    wsConnection.onmessage = (event: MessageEvent<string>) => {
+      // Change route to 'Game' one as the server found a game
+      router.push({name: t('router.game'), query: {gameId: event.data}});
 
-        // Close the WS connection and enable the search button (even if we are no more in the 'Home' route)
-        wsConnection.close()
-        searchDisabled.value = false;
-      }
-    } catch (error) {
-      // TODO Améliorer l'affichage des erreurs
+      // Close the WS connection and enable the search button (even if we are no more in the 'Home' route)
+      wsConnection.close()
+      searchDisabled.value = false;
+    }
+
+    wsConnection.onerror = _ => {
+      //TODO Améliorer la gestion d'erreurs
       alert("Connexion perdue avec le serveur")
       searchDisabled.value = false;
+      wsConnection.close()
     }
   }
 }
@@ -58,16 +73,10 @@ async function searchGame(settings: GameSettingsInterface) {
 function displayModal() {
   isModalVisible.value = true;
 }
-
-onUnmounted(() => {
-  if (wsConnection) {
-    wsConnection.close();
-  }
-})
 </script>
 
 <template>
-  <button class="styled-button" @click="displayModal()" :disabled="searchDisabled">{{ t(searchLabel)}}</button>
+  <button class="styled-button" @click="displayModal()" :disabled="searchDisabled">{{ t(searchLabel) }}</button>
   <game-settings-modal v-if="isModalVisible" @button-clicked="searchGame($event)"></game-settings-modal>
 </template>
 

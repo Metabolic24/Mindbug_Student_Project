@@ -63,7 +63,7 @@ export async function resolveBoolean(gameId: string, ok: boolean): Promise<void>
     return manageRestCall(axios.post(gameBaseUrl + "/choice/boolean", {gameId, ok}))
 }
 
-export async function resolveSingleTargetChoice(gameId: string, cardId: string): Promise<void> {
+export async function resolveSingleTargetChoice(gameId: string, cardId: string | undefined): Promise<void> {
     return manageRestCall(axios.post(gameBaseUrl + "/choice/single", {gameId, cardId}))
 }
 

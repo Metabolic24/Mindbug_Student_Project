@@ -22,7 +22,7 @@ interface TargetChoiceInterface extends ChoiceInterface {
 
 interface ChoiceModalData {
     type: "SIMULTANEOUS" | "TARGET"
-    count: number
+    count?: number
     cards: CardInterface[]
-    optional: boolean
+    optional?: boolean
 }
