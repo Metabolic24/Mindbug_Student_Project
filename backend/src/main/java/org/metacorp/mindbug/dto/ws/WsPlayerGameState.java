@@ -45,10 +45,12 @@ public class WsPlayerGameState {
 
         this.opponents = new HashSet<>();
         for (PlayerDTO candidate : gameState.getPlayers()) {
-            if (candidate.getTeamId().equals(this.player.getTeamId())) {
-                this.ally = withHiddenHand(candidate);
-            } else {
-                this.opponents.add(withHiddenHand(candidate));
+            if (!candidate.getUuid().equals(this.player.getUuid())) {
+                if (candidate.getTeamId().equals(this.player.getTeamId())) {
+                    this.ally = withHiddenHand(candidate);
+                } else {
+                    this.opponents.add(withHiddenHand(candidate));
+                }
             }
         }
     }
