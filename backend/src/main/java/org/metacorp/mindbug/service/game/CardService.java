@@ -4,7 +4,6 @@ import org.metacorp.mindbug.model.Game;
 import org.metacorp.mindbug.model.card.CardInstance;
 import org.metacorp.mindbug.model.effect.EffectTiming;
 import org.metacorp.mindbug.model.effect.EffectsToApply;
-import org.metacorp.mindbug.model.player.Player;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -28,16 +27,12 @@ public class CardService {
         if (card.isStillTough()) {
             card.setStillTough(false);
         } else {
-            Player cardOwner = card.getOwner();
-            if (card.getCard().getInitialCardId() != null) {
-                cardOwner.getBoard().remove(card);
-                cardOwner.getDiscardPile().add(card.getInitialCard());
+            boolean isEvolutionCard = (card.getCard().getInitialCardId() != null);
+            card.getOwner().addCardToDiscardPile(card, isEvolutionCard);
 
+            if (isEvolutionCard) {
                 // Add the card back to the evolution cards list, as it may come back later in the game
-                card.setOwner(null);
                 game.getEvolutionCards().add(card);
-            } else {
-                cardOwner.addCardToDiscardPile(card);
             }
 
             EffectQueueService.addBoardEffectsToQueue(card, EffectTiming.DEFEATED, game.getEffectQueue());

@@ -75,8 +75,19 @@ public class Player {
     }
 
     public void addCardToDiscardPile(CardInstance card) {
+        addCardToDiscardPile(card, false);
+    }
+
+    public void addCardToDiscardPile(CardInstance card, boolean isEvolutionCard) {
         board.remove(card);
-        discardPile.add(card);
+        card.hardReset();
+
+        if (isEvolutionCard) {
+            discardPile.add(card.getInitialCard());
+            card.setOwner(null);
+        } else {
+            discardPile.add(card);
+        }
     }
 
     public List<Player> getOpponents(List<Player> players) {
